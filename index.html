@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chân Võ Kiếm Wiki</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>
+  // before the first paint, so a dark reader never sees a white flash
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('cvk-theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main" id="skip"></a>
+<header class="top">
+  <button class="iconbtn" id="menu" type="button" aria-controls="side" aria-expanded="false">☰</button>
+  <a class="brand" href="#/home"><span class="seal" aria-hidden="true">剑</span><span id="brandName">Chân Võ Kiếm Wiki</span></a>
+  <div class="search">
+    <input id="q" type="search" autocomplete="off">
+    <div id="hits" class="hits" hidden></div>
+  </div>
+  <div class="tools">
+    <div class="seg" role="group" id="langs">
+      <button type="button" data-lang="vi">VI</button>
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="zh">中</button>
+    </div>
+    <button class="iconbtn" id="theme" type="button"></button>
+  </div>
+</header>
+<div class="shell">
+  <nav class="side" id="side"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<noscript><p style="padding:2rem">Wiki cần JavaScript. This wiki needs JavaScript. 本维基需要启用 JavaScript。</p></noscript>
+<script src="data/data.js"></script>
+<script src="assets/content.js"></script>
+<script src="assets/beasts.js"></script>
+<script src="assets/formations.js"></script>
+<script src="assets/bestiary.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
