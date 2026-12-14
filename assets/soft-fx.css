@@ -1,0 +1,14 @@
+/* Phan bo sung hoc tu mau SoftUI Dashboard: vong focus, nhan lun, gon nuoc, chuyen trang, tuong phan cao. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--jade, #38586b); outline-offset: 2px; }
+.iconbtn, .copy, .more, .seg button, .side a, .card { position: relative; isolation: isolate; overflow: hidden; }
+.iconbtn, .copy, .more, .seg button { transition: scale .16s var(--ease), box-shadow .16s ease, background .3s; }
+.iconbtn:active, .copy:active, .more:active, .seg button:active { scale: .97; }
+.fx-ripple { position: absolute; z-index: -1; border-radius: 50%; background: rgba(255, 255, 255, .55); pointer-events: none; }
+:root[data-theme="dark"] .fx-ripple { background: rgba(255, 255, 255, .14); }
+main[data-fx="in"] { animation: fx-in .32s var(--ease) both; }
+@keyframes fx-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { main[data-fx="in"] { animation: none; } .fx-ripple { display: none; } }
+@media (forced-colors: active) {
+  .iconbtn, .copy, .more, .seg button, .card { border: 1px solid ButtonText; box-shadow: none; }
+  .seg button[aria-pressed="true"] { background: Highlight; color: HighlightText; }
+}
