@@ -44,7 +44,7 @@ html { scroll-padding-top: 86px; }
 main > * { animation: rise .5s var(--ease) backwards; }
 @keyframes rise { from { opacity: 0; translate: 0 12px; } }
 .hero, .box, .tablewrap, .stat, .slot, .board .node { border-color: transparent; box-shadow: var(--up-s); }
-.hero { border-radius: 24px; box-shadow: var(--up); }
+.hero { border-radius: 24px; box-shadow: var(--up); background: var(--panel); }
 .box, .tablewrap, .stat { border-radius: 18px; }
 .warn { border-color: var(--seal); }
 .board .yang { border-color: var(--gold); }
@@ -69,7 +69,7 @@ a.card:active { box-shadow: var(--in); transform: none; }
 .spider:active { cursor: grabbing; }
 .spider .bug { position: absolute; top: 2px; left: 36px; width: 40px; height: 40px; overflow: visible; transition: translate .9s var(--ease), rotate .35s var(--ease), filter .4s; pointer-events: none; }
 .spider[data-mode="light"] .bug { translate: -34px 0; rotate: -90deg; }
-.spider[data-mode="dark"] .bug { translate: 34px 0; rotate: 90deg; filter: drop-shadow(0 0 3px rgba(255, 255, 255, .65)); }
+.spider[data-mode="dark"] .bug { translate: 34px 0; rotate: 90deg; }
 .spider.drag .bug { transition: none; }
 .spider .a { --c: #17191a; }
 .spider .b { --c: #fff; }
@@ -108,11 +108,8 @@ a.card:active { box-shadow: var(--in); transform: none; }
 .cicada.turn { animation: turn .9s var(--ease); }
 .cicada .lbl { position: absolute; right: calc(100% + 10px); top: 50%; translate: 6px -50%; width: max-content; max-width: 220px; padding: 7px 12px; border-radius: 14px; background: var(--panel); color: var(--ink); box-shadow: var(--up-s); font-size: .78rem; line-height: 1.35; text-align: right; opacity: 0; pointer-events: none; transition: opacity .3s, translate .3s var(--ease); }
 .cicada:hover .lbl, .cicada:focus-visible .lbl { opacity: 1; translate: 0 -50%; }
-:root[data-wiki="game"] .cicada { box-shadow: var(--up), 0 0 26px 2px rgba(240, 185, 40, .55); }
 :root[data-wiki="game"] .cicada { --w1: #fffbe0; --w2: #ffd95e; --w3: #f0a417; --vein: #a86f00; --b1: #3f8a6c; --b2: #163b2f; --mark: #ffd45a; --eye: #c4382a; }
-:root[data-wiki="game"] .cicada .wing { filter: drop-shadow(0 0 4px rgba(255, 190, 30, .85)); }
-:root[data-wiki="game"] .cicada::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 2px solid rgba(240, 185, 40, .5); animation: halo 2.6s ease-out infinite; }
-@keyframes halo { from { scale: .92; opacity: 1; } to { scale: 1.18; opacity: 0; } }
+:root[data-wiki="game"] .cicada::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1.5px solid rgba(138, 100, 16, .35); }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { animation: reveal .65s var(--ease); }
