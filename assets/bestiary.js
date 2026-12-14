@@ -142,13 +142,15 @@ ${land('star', '#33285a', names.star, [domain + L('Bắc Nguyên', 'Northern Pla
       L('Chỉ sinh tinh thú và vài thú của Cổ Chân Nhân. Tinh thú cao chuyển hiếm hơn: Tử Vi Long 6c/7c và Kình 7c/8c ít gặp nhất.', 'Only star beasts and a few Gu Zhen Ren beasts spawn. The higher ranks are rarer, the rank 8 whale rarest.', '仅刷星兽与少数蛊真人野兽。高转更稀有，八转巨鲸最罕见。'),
       L('Chiêu Tinh Vực có thể tạm biến đất thường thành biome này; trong vùng tạm đó không sinh quái, hết hạn đất trở lại như cũ.', 'The Star Domain art can turn land into this biome for a while; nothing spawns there, and it reverts.', '星域之术可暂将土地化为此地域；期间不刷怪，到时复原。')
     ]) + `<p><a href="#/bestiary">${L('→ Danh sách tinh thú', '→ Star beasts', '→ 星兽名录')}</a></p>`)}
-${land('wall', '#9fb7c9', names.wall, [domain + L('cực bắc Bắc Nguyên', 'far north of the Northern Plains', '北原极北'), L('Kiếm đạo', 'Sword Path', '剑道'), stronghold], list([
+${land('wall', '#9fb7c9', names.wall, [domain + L('cực bắc Bắc Nguyên', 'far north of the Northern Plains', '北原极北'), L('Kiếm đạo', 'Sword Path', '剑道'), stronghold],
+    `<img class="shot" src="img/biome_wall.jpg" alt="${esc(names.wall)}" loading="lazy"><img class="shot" src="img/biome_wall_city.jpg" alt="${esc(L('Thành phố sau tường', 'The city behind the wall', '墙后城市'))}" loading="lazy">` + list([
       L('Tường chạy đông tây ở z = −462000, cao 100, mặt trên rộng 33, có tháp canh, bậc thang, mộ kiếm tu. Sau tường là một thành phố.', 'The wall runs east to west at z = −462000, 100 high, 33 wide on top, with watchtowers, stairs and sword graves. A city lies behind it.', '城墙东西走向，位于z=−462000，高100，顶宽33，有望楼、阶梯、剑修墓。墙后是一座城。'),
       L('Quanh tường chỉ thú ngũ và lục chuyển sống được; giáp gấp đôi, Thú Hoàng máu ×2, hoang thú máu ×5.', 'Only rank 5–6 beasts survive near the wall; double armour, Beast Emperors ×2 health, desolate beasts ×5.', '墙域仅五六转兽可存活；护甲翻倍，兽皇生命×2，荒兽×5。'),
       L('Giết thú ở đây được điểm Kiếm đạo (ngũ chuyển 400, lục chuyển 3.000) và Công Huân.', 'Kills here give Sword Path attainment (rank 5: 400, rank 6: 3,000) and merit.', '此处击杀得剑道造诣（五转400、六转3000）与功勋。'),
       L('Giết hoang thú từ lục chuyển (ở bất cứ đâu) được quyền khắc một chữ lên tường: <code>/truongthanh khac</code>.', 'Slaying a rank 6+ desolate beast (anywhere) earns the right to carve a character: <code>/truongthanh khac</code>.', '斩六转以上荒兽（任何地点）可在墙上刻一字：<code>/truongthanh khac</code>。')
     ]) + `<p><a href="#/world/wall">${L('→ Công Huân và Trường Thành', '→ Merit and the Wall', '→ 功勋与长城')}</a></p>`)}
-${land('waste', '#9a5a3a', names.waste, [L('Bên kia Trường Thành', 'Beyond the Wall', '长城之外'), L('Chiến trường', 'Battlefield', '战场')], list([
+${land('waste', '#9a5a3a', names.waste, [L('Bên kia Trường Thành', 'Beyond the Wall', '长城之外'), L('Chiến trường', 'Battlefield', '战场')],
+    `<img class="shot" src="img/biome_waste.jpg" alt="${esc(names.waste)}" loading="lazy">` + list([
       L('Trời đỏ nâu, tro bay. Đầu tiên là chiến trường cháy xém (hố bom, máu khô, kiếm khổng lồ cắm đất, hào), sau đó là đất hoang đến mép thế giới.', 'A red-brown sky and falling ash. First a scorched battlefield (craters, dried blood, giant swords, trenches), then waste to the world’s edge.', '赤褐天空、灰烬飘扬。先是焦土战场（弹坑、血迹、插地巨剑、壕沟），再往外是直达世界边缘的荒地。'),
       L('Có tháp công thành cháy, xương yêu thú khổng lồ và trại yêu tộc ở xa hơn.', 'Burnt siege towers, giant beast bones and, further out, demon camps.', '有焚毁的攻城塔、巨兽骸骨，更远处是妖族营地。')
     ]))}
