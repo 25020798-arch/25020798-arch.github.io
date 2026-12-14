@@ -454,7 +454,7 @@ function pageMaterials() {
 const pageMissing = () => {
   const home = inGame() ? '#/game' : '#/home';
   const hint = decodeURIComponent((location.hash.split('/').pop() || '')).replace(/[^\p{L}\p{N} _-]/gu, ' ').trim();
-  return `<h1>${L('Không tìm thấy', 'Not found', '未找到')}</h1>
+  return `<h1 data-missing>${L('Không tìm thấy', 'Not found', '未找到')}</h1>
 <p class="lead">${L('Đường dẫn này không có trang nào. Thử tìm bằng ô tìm kiếm phía trên, hoặc quay về trang chủ.', 'There is no page at this address. Try the search box above, or go back home.', '此地址没有对应页面。可以用上方搜索框查找，或返回首页。')}</p>
 <p><a class="card" style="display:inline-block;padding:.6em 1em" href="${home}">${L('Về trang chủ', 'Back home', '返回首页')}</a>
 ${hint ? ` <a class="card" style="display:inline-block;padding:.6em 1em" href="#" onclick="var q=document.getElementById('q');q.value=${esc(JSON.stringify(hint))};q.focus();q.dispatchEvent(new Event('input'));return false">${L('Tìm', 'Search', '搜索')} “${esc(hint)}”</a>` : ''}</p>`;
@@ -513,6 +513,7 @@ function render() {
     case 'world': html = PAGES.world(); jump = arg; break;
     default: html = pageMissing();
   }
+  if (html.includes('<h1 data-missing>')) section = '';
   const main = $('#main');
   main.innerHTML = html;
   for (const a of document.querySelectorAll('#side a')) {
