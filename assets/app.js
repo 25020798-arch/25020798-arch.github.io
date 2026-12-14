@@ -414,13 +414,24 @@ const NAV = [
 ];
 const route = () => location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
 let lastPath = '';
+/* the two sides of the wiki: this addon, or the whole mod behind #/game */
+const inGame = () => route()[0] === 'game';
+const lastHash = { cvk: '#/home', game: '#/game' };
+let shellGame = false;
+const NAV_ICON = { home: 'home', gu: 'giap', moves: 'bocap', formations: 'ret', bestiary: 'boss', biomes: 'kien', beasts: 'ong', refine: 'tam', layout: 'nga', materials: 'giap', commands: 'ret', world: 'kien',
+  move: 'bocap', recipe: 'tam', item: 'nga', creature: 'boss', effect: 'ong' };
+const BRAND = () => inGame() ? L('Wiki Cổ Chân Nhân', 'Guzhenren Wiki', '蛊真人维基') : 'Chân Võ Kiếm Wiki';
 
 function render() {
   const [page = 'home', arg, anchor] = route();
   const p = page || 'home';
+  if (inGame() !== shellGame) shell();
+  lastHash[shellGame ? 'game' : 'cvk'] = location.hash || (shellGame ? '#/game' : '#/home');
+  try { localStorage.setItem('cvk-wiki', shellGame ? 'game' : 'cvk'); } catch (e) {}
   let html, section = p, jump = anchor;
   switch (p) {
     case 'home': html = PAGES.home(); break;
+    case 'game': html = Game.page(arg, anchor, () => { if (inGame()) { shell(); lastPath = ''; render(); } }); section = arg === 'i' ? '' : arg ? 'game/' + arg : 'game'; jump = null; break;
     case 'gu': html = arg ? pageGuFamily(arg) : pageGu(); break;
     case 'moves': html = arg ? pageMove(arg) : pageMoves(); break;
     case 'formations': html = arg === 'huong_dan' ? pageFormGuide() : arg ? pageForm(arg) : pageForms(); break;
@@ -447,7 +458,7 @@ function render() {
     if (a.dataset.page === section) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   const h1 = main.querySelector('h1');
-  document.title = (h1 && p !== 'home' ? h1.textContent + ' · ' : '') + 'Chân Võ Kiếm Wiki';
+  document.title = (h1 && p !== 'home' && !(p === 'game' && !arg) ? h1.textContent + ' · ' : '') + BRAND();
   const target = jump && document.getElementById(jump);
   const path = p + '/' + (arg || '');
   if (target) target.scrollIntoView(); else if (path !== lastPath) window.scrollTo(0, 0);
@@ -465,22 +476,33 @@ function calc() {
 
 function shell() {
   document.documentElement.lang = ['vi', 'en', 'zh-CN'][LI];
-  $('#side').innerHTML = NAV.map(n => `<a href="#/${n[0]}" data-page="${n[0]}"><span>${T(n[1])}</span>${n[2] ? `<small>${n[2]}</small>` : ''}</a>`).join('')
-    + `<p class="note">${L('Bản wiki không chính thức cho chanvokiem global · dữ liệu lấy từ mã nguồn mod.', 'Unofficial wiki for chanvokiem global · data taken from the mod source.', 'chanvokiem global 非官方维基 · 数据取自模组源码。')}</p>`;
-  $('#q').placeholder = L('Tìm cổ, chiêu, trận, cổ tài, lệnh…', 'Search Gu, moves, formations, materials, commands…', '搜索蛊、杀招、剑阵、蛊材、指令…');
+  shellGame = inGame();
+  document.documentElement.dataset.wiki = shellGame ? 'game' : 'cvk';
+  const nav = shellGame ? Game.nav() : NAV;
+  $('#side').innerHTML = nav.map(n => `<a href="#/${n[0]}" data-page="${n[0]}">${Skin.gu(NAV_ICON[n[3] || n[0]])}<span>${T(n[1])}</span>${n[2] ? `<small>${n[2]}</small>` : ''}</a>`).join('')
+    + `<p class="note">${shellGame
+      ? L('Bản wiki không chính thức cho guzhenren_cotien · dữ liệu lấy từ file của mod.', 'Unofficial wiki for guzhenren_cotien · data taken from the mod files.', 'guzhenren_cotien 非官方维基 · 数据取自模组文件。')
+      : L('Bản wiki không chính thức cho chanvokiem global · dữ liệu lấy từ mã nguồn mod.', 'Unofficial wiki for chanvokiem global · data taken from the mod source.', 'chanvokiem global 非官方维基 · 数据取自模组源码。')}</p>`;
+  $('#brandName').textContent = BRAND();
+  $('.brand').setAttribute('href', shellGame ? '#/game' : '#/home');
+  $('#cicada-lbl').textContent = shellGame
+    ? L('Đang xem toàn mod. Bấm để về wiki Chân Võ Kiếm', 'Whole mod. Press for the Chân Võ Kiếm wiki', '当前为整个模组。点击查看真武剑维基')
+    : L('Đang xem Chân Võ Kiếm. Bấm để mở wiki toàn mod', 'Chân Võ Kiếm. Press for the whole-mod wiki', '当前为真武剑。点击查看整个模组');
+  $('#cicada').setAttribute('aria-label', $('#cicada-lbl').textContent);
+  $('#q').placeholder = shellGame
+    ? L('Tìm trong toàn mod…', 'Search the whole mod…', '搜索整个模组…')
+    : L('Tìm cổ, chiêu, trận, cổ tài, lệnh…', 'Search Gu, moves, formations, materials, commands…', '搜索蛊、杀招、剑阵、蛊材、指令…');
+  $('#q').setAttribute('aria-label', $('#q').placeholder);
   $('#q').setAttribute('aria-label', $('#q').placeholder);
   $('#skip').textContent = L('Tới nội dung', 'Skip to content', '跳到正文');
   $('#menu').setAttribute('aria-label', L('Mở mục lục', 'Open menu', '打开目录'));
   for (const b of document.querySelectorAll('#langs button')) b.setAttribute('aria-pressed', String(b.dataset.lang === LANGS[LI]));
-  themeButton();
-}
-
-function themeButton() {
-  const dark = document.documentElement.dataset.theme === 'dark', b = $('#theme');
-  b.textContent = dark ? '☀' : '☾';
-  const label = dark ? L('Chuyển sang giao diện sáng', 'Switch to light theme', '切换到浅色') : L('Chuyển sang giao diện tối', 'Switch to dark theme', '切换到深色');
-  b.setAttribute('aria-label', label);
-  b.title = label;
+  Skin.labels(n => {
+    const b = $('#theme');
+    b.setAttribute('aria-valuetext', T(n));
+    b.setAttribute('aria-label', L('Giao diện', 'Theme', '主题'));
+    b.title = T(n) + ' · ' + L('kéo nhện: trắng = sáng, đen = tối, giữa = theo máy', 'drag the spider: white = light, black = dark, middle = system', '拖动蜘蛛：白=浅色，黑=深色，中间=跟随系统');
+  });
 }
 
 let index = null;
@@ -503,6 +525,12 @@ function buildIndex() {
 function search() {
   const q = fold($('#q').value.trim()), box = $('#hits');
   if (!q) { box.hidden = true; return; }
+  if (inGame()) {
+    const hits = Game.search(q);
+    box.innerHTML = !hits ? `<p>${L('Đang tải dữ liệu…', 'Loading…', '加载中…')}</p>` : hits.length ? hits.join('') : `<p>${L('Không có kết quả.', 'No results.', '没有结果。')}</p>`;
+    box.hidden = false;
+    return;
+  }
   if (!index) buildIndex();
   const score = e => e.names.some(n => fold(n || '') === q) ? 0 : e.names.some(n => fold(n || '').startsWith(q)) ? 1 : 2;
   const found = index.filter(e => e.key.includes(q)).map(e => [score(e), e]).sort((a, b) => a[0] - b[0]).slice(0, 30);
@@ -535,6 +563,7 @@ $('#q').addEventListener('keydown', e => {
 document.addEventListener('click', e => {
   if (!e.target.closest('.search') || e.target.closest('#hits a')) closeHits();
   if (e.target.closest('#side a') || (!e.target.closest('#side') && !e.target.closest('#menu'))) closeMenu();
+  if (e.target.closest('[data-more]')) Game.more();
   const copy = e.target.closest('[data-copy]');
   if (copy) {
     const done = () => { copy.textContent = L('Đã chép', 'Copied', '已复制'); setTimeout(() => { copy.textContent = L('Chép', 'Copy', '复制'); }, 1200); };
@@ -554,11 +583,17 @@ $('#menu').addEventListener('click', () => {
   $('#menu').setAttribute('aria-expanded', String(open));
 });
 $('#skip').addEventListener('click', e => { e.preventDefault(); $('#main').focus(); });
-$('#theme').addEventListener('click', () => {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem('cvk-theme', next); } catch (e) {}
-  themeButton();
+$('#cicada').addEventListener('click', () => {
+  const b = $('#cicada');
+  b.classList.add('turn');
+  setTimeout(() => b.classList.remove('turn'), 900);
+  Skin.reveal(b, () => {
+    history.pushState(null, '', inGame() ? lastHash.cvk : lastHash.game);
+    $('#q').value = '';
+    closeHits();
+    lastPath = '';
+    render();
+  });
 });
 $('#langs').addEventListener('click', e => {
   const b = e.target.closest('button');
@@ -573,6 +608,7 @@ $('#langs').addEventListener('click', e => {
 });
 $('#main').addEventListener('input', e => {
   const key = e.target.dataset.f, page = route()[0];
+  if (e.target.dataset.g) return Game.input(e.target);
   if (e.target.id === 'cmd-q') {
     const q = fold(e.target.value);
     for (const tr of document.querySelectorAll('.cmdtable tbody tr')) tr.hidden = !fold(tr.textContent).includes(q);
@@ -596,5 +632,7 @@ $('#main').addEventListener('input', e => {
 });
 window.addEventListener('hashchange', () => { closeMenu(); closeHits(); render(); });
 
+/* come back to the side that was open last time */
+try { if (!location.hash && localStorage.getItem('cvk-wiki') === 'game') history.replaceState(null, '', '#/game'); } catch (e) {}
 shell();
 render();
