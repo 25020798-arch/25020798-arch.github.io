@@ -245,9 +245,30 @@ ${madeBy[id] ? `<h2>${L('Cách làm ra', 'How it is made', '制作方式')}</h2>
 ${uses.length ? `<h2>${L('Dùng để luyện / chế', 'Used to make', '可用于制作')} (${uses.length})</h2><div class="grid">${uses.map(o => `<a class="card" href="${itemHref(o)}">${ic(o)}<div><b>${esc(itemName(o))}</b><span class="meta">${W.items[o] ? rankName(W.items[o].rank) : ''}</span></div></a>`).join('')}</div>` : ''}`;
 }
 
+/* one shelf per scroll tier; an immortal scroll is named after the essence it takes (and has its colour) */
+const MOVE_TIERS = [
+  [0, ['Phàm đạo sát chiêu', 'Mortal killer moves', '凡道杀招']],
+  [6, ['Tiên đạo 6 chuyển · Thanh Đề', 'Rank 6 immortal · Green Grape essence', '六转仙道 · 青提仙元']],
+  [7, ['Tiên đạo 7 chuyển · Hồng Táo', 'Rank 7 immortal · Red Date essence', '七转仙道 · 红枣仙元']],
+  [8, ['Tiên đạo 8 chuyển · Bạch Lệ', 'Rank 8 immortal · White Litchi essence', '八转仙道 · 白荔仙元']]
+];
+
+/* immortal scrolls are coloured by their own rank: Green Grape, Red Date, White Litchi */
+const SCROLL_ART = { 6: 'liu', 7: 'qi', 8: 'ba' };
+function scrollIcon(m, size) {
+  if (m.immortal) return `<img class="ico ${size || ''}" src="img/x_guzhenren_item_gu_${SCROLL_ART[m.rank]}_zhuan_sha_zhao_.png" alt="" loading="lazy">`;
+  return m.id === 'thap_kiep_tram_nguyet' ? `<img class="ico ${size || ''}" src="img/scroll_thap_kiep.png" alt="" loading="lazy">` : ic(m.id, size);
+}
+
 function pageMoves() {
   const f = state.moves;
-  const list = Object.entries(moveGroups).filter(([, g]) => g.some(m => (!f.path || m.paths.includes(f.path)) && (!f.kind || m.immortal === (f.kind === 'immortal'))));
+  const list = Object.entries(moveGroups).flatMap(([id, g]) => g.map(m => ({ id, m, split: g.length > 1 })))
+    .filter(({ m }) => (!f.path || m.paths.includes(f.path)) && (!f.kind || m.immortal === (f.kind === 'immortal')));
+  const card = ({ id, m, split }) => `<a class="card" href="#/moves/${id}${split ? '/r' + m.rank : ''}">${scrollIcon(m)}<div><b>${esc(moveTitle(m))}</b><span class="meta">${m.paths.map(pathTag).join(' ')} ${rankName(m.rank)}</span></div></a>`;
+  const shelves = MOVE_TIERS.map(([tier, title]) => {
+    const mine = list.filter(({ m }) => tier ? m.immortal && m.rank === tier : !m.immortal);
+    return mine.length ? `<h2>${T(title)} <small>${mine.length}</small></h2><div class="grid">${mine.map(card).join('')}</div>` : '';
+  }).join('');
   return `<h1>${L('Sát chiêu', 'Killer moves', '杀招')}</h1>
 <p class="lead">${L('Đặt cổ quyển và cổ trùng lên bảng bát quái rồi thi triển.', 'Set the scroll and the Gu on the eight-trigram board, then cast.', '将蛊卷与蛊虫摆上八卦盘后施展。')} <a href="#/layout">${L('Cách dùng bảng', 'How the board works', '盘面用法')}</a></p>
 <div class="filters">
@@ -255,7 +276,7 @@ function pageMoves() {
   ${select('kind', L('Loại', 'Kind', '类别'), f.kind, [all(), ['mortal', L('Phàm đạo', 'Mortal', '凡道')], ['immortal', L('Tiên đạo', 'Immortal', '仙道')]])}
   <span class="count">${list.length} ${L('chiêu', 'moves', '招')}</span>
 </div>
-<div class="grid">${list.map(([id, g]) => `<a class="card" href="#/moves/${id}"><span class="ico glyph">${g[0].immortal ? L('Tiên', '✦', '仙') : L('Phàm', '•', '凡')}</span><div><b>${esc(moveTitle(g[0]))}</b><span class="meta">${g[0].paths.map(pathTag).join(' ')} ${rankRange(g.map(m => m.rank))}</span></div></a>`).join('')}</div>`;
+${shelves}`;
 }
 
 function pageMove(id) {
@@ -277,7 +298,7 @@ ${g.map(m => {
         + table([L('Cổ', 'Gu', '蛊'), L('Kiếp', 'Tribulation', '劫'), L('Đòn', 'Slash', '招式')], W.kiep.map(k => [esc(T(k.n)), `<b>${esc(T(k.name))}</b>`, esc(T(k.text))]));
     }
     const price = m.immortal ? SCROLL_PRICE[m.rank] : (m.id === 'sat_chieu_van_kiep_tram_nguyet' || m.id === 'sat_chieu_lam_nguyet_phi_thang') ? 100 : 0;
-    return `<section id="r${m.rank}">${g.length > 1 ? `<h2>${rankName(m.rank)}</h2>` : ''}
+    return `<section id="r${m.rank}">${g.length > 1 ? `<h2>${scrollIcon(m, 'mini')} ${rankName(m.rank)}</h2>` : `<p>${scrollIcon(m, 'big')}</p>`}
 <div class="box tip">${m.tip.map(l => `<p>${fmt(l)}</p>`).join('')}</div>${diagram}
 ${price ? `<p>${L(`Cổ quyển đổi ở Công Huân Quan: ${price} công huân.`, `Scroll sold by the Merit Officer: ${price} merit.`, `功勋官出售蛊卷：${price}功勋。`)}</p>` : ''}</section>`;
   }).join('')}`;
@@ -511,7 +532,7 @@ function buildIndex() {
   const add = (names, href, kind, icon, extra) => index.push({ names, key: fold(names.join(' ') + ' ' + (extra || '')), href, kind, icon });
   const tri = f => [0, 1, 2].map(f);
   for (const [fam, ids] of Object.entries(families)) add(tri(i => famName(W.items[ids[0]].n[i] || '')), '#/gu/' + fam, ['Cổ', 'Gu', '蛊'], ids[0], fam);
-  for (const [id, g] of Object.entries(moveGroups)) add(tri(i => moveName(g[0].n[i] || '')), '#/moves/' + id, ['Sát chiêu', 'Move', '杀招'], null, id);
+  for (const [id, g] of Object.entries(moveGroups)) add(tri(i => moveName(g[0].n[i] || '')), '#/moves/' + id, ['Sát chiêu', 'Move', '杀招'], null, id), index[index.length - 1].move = g[0];
   for (const f of W.forms) add(f.title, '#/formations/' + f.id, ['Kiếm trận', 'Formation', '剑阵'], null, f.han);
   add(['Vô Danh', 'Nameless', '无名'], '#/formations/vo_danh', ['Kiếm trận', 'Formation', '剑阵']);
   for (const [id, it] of Object.entries(W.items)) if (['mat', 'other', 'book', 'egg'].includes(it.cat)) add(it.n, itemHref(id), ['Vật phẩm', 'Item', '物品'], id, id);
@@ -535,7 +556,7 @@ function search() {
   const score = e => e.names.some(n => fold(n || '') === q) ? 0 : e.names.some(n => fold(n || '').startsWith(q)) ? 1 : 2;
   const found = index.filter(e => e.key.includes(q)).map(e => [score(e), e]).sort((a, b) => a[0] - b[0]).slice(0, 30);
   box.innerHTML = found.length
-    ? found.map(([, e]) => `<a href="${e.href}">${e.icon ? ic(e.icon, 'mini') : ''}<span>${esc(plain(e.names[LI] || e.names[0]))}</span><small>${T(e.kind)}</small></a>`).join('')
+    ? found.map(([, e]) => `<a href="${e.href}">${e.move ? scrollIcon(e.move, 'mini') : e.icon ? ic(e.icon, 'mini') : ''}<span>${esc(plain(e.names[LI] || e.names[0]))}</span><small>${T(e.kind)}</small></a>`).join('')
     : `<p>${L('Không có kết quả.', 'No results.', '没有结果。')}</p>`;
   box.hidden = false;
 }
