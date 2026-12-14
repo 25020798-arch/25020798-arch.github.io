@@ -451,7 +451,14 @@ function pageMaterials() {
 </div><div class="grid" id="list">${c.html}</div>`;
 }
 
-const pageMissing = () => `<h1>${L('Không tìm thấy', 'Not found', '未找到')}</h1><p><a href="#/home">${L('Về trang chủ', 'Back home', '返回首页')}</a></p>`;
+const pageMissing = () => {
+  const home = inGame() ? '#/game' : '#/home';
+  const hint = decodeURIComponent((location.hash.split('/').pop() || '')).replace(/[^\p{L}\p{N} _-]/gu, ' ').trim();
+  return `<h1>${L('Không tìm thấy', 'Not found', '未找到')}</h1>
+<p class="lead">${L('Đường dẫn này không có trang nào. Thử tìm bằng ô tìm kiếm phía trên, hoặc quay về trang chủ.', 'There is no page at this address. Try the search box above, or go back home.', '此地址没有对应页面。可以用上方搜索框查找，或返回首页。')}</p>
+<p><a class="card" style="display:inline-block;padding:.6em 1em" href="${home}">${L('Về trang chủ', 'Back home', '返回首页')}</a>
+${hint ? ` <a class="card" style="display:inline-block;padding:.6em 1em" href="#" onclick="var q=document.getElementById('q');q.value=${esc(JSON.stringify(hint))};q.focus();q.dispatchEvent(new Event('input'));return false">${L('Tìm', 'Search', '搜索')} “${esc(hint)}”</a>` : ''}</p>`;
+};
 
 /* ---------------------------------------------------------------- shell, router, search */
 const NAV = [
@@ -471,8 +478,12 @@ const NAV_ICON = { home: 'home', gu: 'giap', moves: 'bocap', formations: 'ret', 
   pham: 'bocap', move: 'bocap', recipe: 'tam', item: 'nga', creature: 'boss', effect: 'ong' };
 const BRAND = () => inGame() ? L('Wiki Cổ Chân Nhân', 'Guzhenren Wiki', '蛊真人维基') : 'Chân Võ Kiếm Wiki';
 
+const GAME_ALIAS = { i: 'item', items: 'item', vat: 'item', cat: 'item', gus: 'gu', moves: 'move', recipes: 'recipe', creatures: 'creature', effects: 'effect' };
 function render() {
   const [page = 'home', arg, anchor] = route();
+  if (page === 'game' && arg && !anchor && GAME_ALIAS[arg]) { location.replace('#/game/' + GAME_ALIAS[arg]); return; }
+  if (page === 'item' && !arg) { location.replace('#/materials'); return; }
+  if (page === 'game' && arg === 'i' && !anchor) { location.replace('#/game/item'); return; }
   const p = page || 'home';
   if (inGame() !== shellGame) shell();
   lastHash[shellGame ? 'game' : 'cvk'] = location.hash || (shellGame ? '#/game' : '#/home');
