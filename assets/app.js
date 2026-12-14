@@ -170,7 +170,7 @@ const tipBox = it => it.tip && it.tip.length ? `<div class="box tip">${it.tip.ma
 const otherNames = n => [...new Set(n.filter((x, i) => i !== LI && x))].map(esc).join(' · ');
 
 /* ---------------------------------------------------------------- pages */
-const state = { gu: { path: '', rank: '', kind: '', q: '' }, moves: { path: '', kind: '' }, mat: { path: '', tab: 'own', q: '' } };
+const state = { gu: { path: '', rank: '', kind: '', q: '' }, moves: { path: '', kind: '' }, pham: { path: '', rank: '', kind: '' }, mat: { path: '', tab: 'own', q: '' } };
 const select = (key, label, value, opts) => `<label>${label} <select data-f="${key}">${opts.map(o => `<option value="${o[0]}"${String(o[0]) === String(value) ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></label>`;
 const all = () => ['', L('Tất cả', 'All', '全部')];
 const pathOpts = keys => [all(), ...keys.map(k => [k, T(PATH[k])])];
@@ -274,6 +274,34 @@ function pageMoves() {
 <div class="filters">
   ${select('path', L('Lưu phái', 'Path', '流派'), f.path, pathOpts(['kiem', 'tinh', 'mong', 'tin', 'nguyet', 'tri', 'hon']))}
   ${select('kind', L('Loại', 'Kind', '类别'), f.kind, [all(), ['mortal', L('Phàm đạo', 'Mortal', '凡道')], ['immortal', L('Tiên đạo', 'Immortal', '仙道')]])}
+  <span class="count">${list.length} ${L('chiêu', 'moves', '招')}</span>
+</div>
+${shelves}`;
+}
+
+/* the 80 mortal killer move scrolls (PhamChieu, pham_sat_chieu.tsv): the Gu only have to sit anywhere in the ten slots of the killer move table */
+const PHAM_COOL = { heal: 900, guard: 900, buff: 600, field: 500, rain: 500, pull: 500, mark: 300, chain: 300, bind: 300, blast: 300, dash: 200 };
+const PHAM_THOUGHT = [0, 10, 20, 35, 50, 70];
+const phamCool = m => ((PHAM_COOL[m.shape] || 160) + 20 * m.rank) / 20;
+const phamPath = p => W.phamPaths[p] || [p, p, p];
+
+function pagePham() {
+  const f = state.pham;
+  const list = W.pham.filter(m => (!f.path || m.path === f.path) && (!f.rank || m.rank === +f.rank) && (!f.kind || m.ours === (f.kind === 'ours')));
+  const paths = Object.keys(W.phamPaths).filter(k => W.pham.some(m => m.path === k));
+  const card = m => `<a class="card" href="${itemHref(m.id)}">${ic(m.id)}<div><b>${esc(itemName(m.id).replace(/\s*[（(][^（()）]*[)）]\s*$/, '').replace(/^.*? [-–] /, ''))}</b><span class="meta"><span class="tag path">${T(phamPath(m.path))}</span> ${rankName(m.rank)} · ${phamCool(m)} ${L('giây hồi', 's cooldown', '秒冷却')}</span><span class="meta">${m.gu.map(g => esc(itemName(g.includes(':') ? g : g))).join(' + ')}</span></div></a>`;
+  const shelves = [5, 4, 3].map(r => { const mine = list.filter(m => m.rank === r); return mine.length ? `<h2>${rankName(r)} <small>${mine.length}</small></h2><div class="grid">${mine.map(card).join('')}</div>` : ''; }).join('');
+  return `<h1>${L('Phàm đạo sát chiêu (cổ quyển)', 'Mortal killer move scrolls', '凡道杀招蛊卷')}</h1>
+<p class="lead">${L('80 cuộn sát chiêu phàm đạo, từ tam đến ngũ chuyển. Khác với sát chiêu xếp trên bảng bát quái: ở đây chỉ cần có đủ cổ nằm ở <b>bất kỳ ô nào</b> trong 10 ô của bảng sát chiêu Cổ Chân Nhân, rồi đặt cuộn vào ô cuối và bấm “Xác nhận” để gắn vào một trong 4 ô sát chiêu.', '80 mortal killer move scrolls, rank 3 to 5. Unlike the moves laid out on the eight-trigram board, these only need the right Gu in <b>any slot</b> of the ten slots of Gu Zhen Ren’s killer move table; put the scroll in the last slot and press Confirm to bind it to one of the 4 killer move slots.', '共80张凡道杀招蛊卷，三至五转。与摆在八卦盘上的杀招不同，只需把所需蛊虫放进蛊真人杀招表十格中的<b>任意一格</b>，卷放入最后一格并点“确认”，即可绑定到4个杀招位之一。')}</p>
+<ul>
+  <li>${L('Cần đạt đủ chuyển của chiêu; mỗi lần dùng tốn niệm đầu theo chuyển (3 chuyển 35, 4 chuyển 50, 5 chuyển 70) và chân nguyên gấp ba cổ kiếm cùng chuyển.', 'You need the move’s rank; each cast costs thoughts by rank (rank 3: 35, rank 4: 50, rank 5: 70) and three times the essence of a sword Gu of that rank.', '需达到该招转数；每次施展按转数消耗念头（三转35、四转50、五转70），真元为同转剑蛊的三倍。')}</li>
+  <li>${L('Cổ trong bảng chỉ cần nằm đó; mỗi lần dùng mòn thêm (6 + 2 × chuyển), cổ đói thì không dùng được. Chuyển cao hơn của cùng một cổ cũng được tính.', 'The Gu just have to sit in the table; each cast wears them by (6 + 2 × rank), and a hungry Gu blocks the move. A higher rank of the same Gu also counts.', '蛊虫只需放在表中；每次施展磨损 (6 + 2×转数)，饥饿的蛊会使其无法施展。同种蛊的更高转数同样有效。')}</li>
+  <li>${L('55 chiêu ghép cổ của mod này với cổ của Cổ Chân Nhân; 25 chiêu chỉ dùng cổ của Cổ Chân Nhân. Đang ngủ trong mộng thì không dùng được.', '55 moves pair this mod’s Gu with Gu Zhen Ren’s; 25 use only Gu Zhen Ren’s. They cannot be used while asleep in a dream.', '55招把本模组的蛊与蛊真人的蛊搭配，25招只用蛊真人的蛊。沉睡于梦中时无法施展。')}</li>
+</ul>
+<div class="filters">
+  ${select('path', L('Lưu phái', 'Path', '流派'), f.path, [all(), ...paths.map(k => [k, T(phamPath(k))])])}
+  ${select('rank', L('Chuyển', 'Rank', '转数'), f.rank, [all(), ...[3, 4, 5].map(r => [r, rankName(r)])])}
+  ${select('kind', L('Cổ dùng', 'Gu used', '所用蛊'), f.kind, [all(), ['ours', L('Có cổ của mod này', 'With this mod’s Gu', '含本模组蛊')], ['theirs', L('Chỉ cổ Cổ Chân Nhân', 'Gu Zhen Ren only', '仅蛊真人蛊')]])}
   <span class="count">${list.length} ${L('chiêu', 'moves', '招')}</span>
 </div>
 ${shelves}`;
@@ -428,7 +456,7 @@ const pageMissing = () => `<h1>${L('Không tìm thấy', 'Not found', '未找到
 /* ---------------------------------------------------------------- shell, router, search */
 const NAV = [
   ['home', ['Trang chủ', 'Home', '首页']], ['gu', ['Cổ trùng', 'Gu worms', '蛊虫'], Object.keys(families).length],
-  ['moves', ['Sát chiêu', 'Killer moves', '杀招'], Object.keys(moveGroups).length], ['formations', ['Kiếm trận', 'Sword formations', '剑阵'], W.forms.length + 1],
+  ['moves', ['Sát chiêu', 'Killer moves', '杀招'], Object.keys(moveGroups).length], ['pham', ['Phàm đạo sát chiêu', 'Mortal move scrolls', '凡道杀招蛊卷'], W.pham.length], ['formations', ['Kiếm trận', 'Sword formations', '剑阵'], W.forms.length + 1],
   ['bestiary', ['Quái trong mod', 'Bestiary', '异兽图鉴']], ['biomes', ['Biome và cơ chế', 'Biomes and rules', '地域与机制']], ['beasts', ['Máy tính quái thú', 'Beast calculator', '兽类计算器']], ['refine', ['Luyện cổ', 'Refining', '炼蛊']], ['layout', ['Cách sắp xếp', 'Arrangements', '摆放']],
   ['materials', ['Cổ tài', 'Materials', '蛊材'], Object.values(W.items).filter(i => i.cat === 'mat').length],
   ['commands', ['Câu lệnh', 'Commands', '指令']], ['world', ['Thế giới & hệ thống', 'World & systems', '世界与系统']]
@@ -440,7 +468,7 @@ const inGame = () => route()[0] === 'game';
 const lastHash = { cvk: '#/home', game: '#/game' };
 let shellGame = false;
 const NAV_ICON = { home: 'home', gu: 'giap', moves: 'bocap', formations: 'ret', bestiary: 'boss', biomes: 'kien', beasts: 'ong', refine: 'tam', layout: 'nga', materials: 'giap', commands: 'ret', world: 'kien',
-  move: 'bocap', recipe: 'tam', item: 'nga', creature: 'boss', effect: 'ong' };
+  pham: 'bocap', move: 'bocap', recipe: 'tam', item: 'nga', creature: 'boss', effect: 'ong' };
 const BRAND = () => inGame() ? L('Wiki Cổ Chân Nhân', 'Guzhenren Wiki', '蛊真人维基') : 'Chân Võ Kiếm Wiki';
 
 function render() {
@@ -454,6 +482,7 @@ function render() {
     case 'home': html = PAGES.home(); break;
     case 'game': html = Game.page(arg, anchor, () => { if (inGame()) { shell(); lastPath = ''; render(); } }); section = arg === 'i' ? '' : arg ? 'game/' + arg : 'game'; jump = null; break;
     case 'gu': html = arg ? pageGuFamily(arg) : pageGu(); break;
+    case 'pham': html = pagePham(); break;
     case 'moves': html = arg ? pageMove(arg) : pageMoves(); break;
     case 'formations': html = arg === 'huong_dan' ? pageFormGuide() : arg ? pageForm(arg) : pageForms(); break;
     case 'beasts': html = PAGES.beasts(); break;

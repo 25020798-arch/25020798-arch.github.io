@@ -29,6 +29,32 @@ const MOON_BEASTS = [
   ['hac_nguyet_ky_si', 'HAC', { 6: 'vong_thu_han_tinh' }, ['Kỵ sĩ bộ, nhảy vào quét đao.', 'A knight on foot who leaps in and sweeps.', '步行骑士，跃入横扫。']],
   ['hac_nguyet_thiet_ky', 'HAC', { 7: 'hac_nguyet_huyen_thiet' }, ['Thiết kỵ cưỡi ngựa, xông thẳng qua người.', 'A mounted rider that charges straight through.', '铁骑策马直冲。']]
 ];
+/* MoonArts: the moon-path gu each beast works [lowest beast rank, gu item or killer move names, cooldown in ticks] and what every kind carries */
+const MOON_MOVES = {
+  SONG_NGUYET: [2, 'song_nguyet_co', 100], NGUYET_PHONG: [2, 'nguyet_phong_co', 140], NGUYET_SA: [2, 'nguyet_sa_co', 400], LOI_NGUYET: [3, 'loi_nguyet_co', 140],
+  VIEM_NGUYET: [3, 'viem_nguyet_co', 140], NGUYET_BO: [3, 'nguyet_bo_co', 160], TU_NGUYET: [4, 'tu_nguyet_co', 220], HUYEN_NGUYET: [4, 'huyen_nguyet_co', 200],
+  NGUYET_LUAN: [4, 'nguyet_luan_co', 500], MAN_NGUYET: [5, 'man_nguyet_co', 300], NGUYET_THUC: [5, 'nguyet_thuc_co', 400], VU_NGUYET: [5, 'vu_nguyet_co', 400],
+  NGUYET_QUANG_TIEN: [6, 'nguyet_quang_tien_co', 300], NGUYET_NGHE_TIEN: [6, 'nguyet_nghe_tien_co', 900], NGUYET_MANG_TIEN: [6, 'nguyet_mang_tien_co', 260],
+  THUY_NGUYET_TIEN: [7, 'thuy_nguyet_tien_co', 600], KINH_NGUYET_TIEN: [8, 'kinh_nguyet_tien_co', 900],
+  VAN_NGUYET: [6, ['Vạn Nguyệt Triều Tông', 'Myriad Moons Pay Homage', '万月朝宗'], 700], QUANG_HAN: [6, ['Quảng Hàn Nguyệt Cung', 'Vast Cold Moon Palace', '广寒月宫'], 800],
+  TINH_NGUYET: [6, ['Tinh Nguyệt Giao Huy', 'Star and Moon Radiance', '星月交辉'], 700], KINH_HOA: [6, ['Kính Hoa Thủy Nguyệt', 'Flowers in a Mirror, Moon in Water', '镜花水月'], 800]
+};
+const MOON_ARTS = {
+  moon_glow: 'SONG_NGUYET NGUYET_SA NGUYET_BO TU_NGUYET MAN_NGUYET', xich_thien_cau: 'VIEM_NGUYET NGUYET_BO', huyet_lang_khach: 'VIEM_NGUYET HUYEN_NGUYET',
+  huyet_oan_nu: 'TU_NGUYET NGUYET_PHONG', huyet_lang_khach_5: 'HUYEN_NGUYET NGUYET_THUC', huyet_oan_nu_5: 'TU_NGUYET NGUYET_THUC', lam_duc_su: 'VU_NGUYET NGUYET_SA',
+  lam_tam: 'NGUYET_LUAN LOI_NGUYET', lam_chien_binh: 'HUYEN_NGUYET NGUYET_PHONG', can_ve_anh_trang: 'HUYEN_NGUYET NGUYET_SA QUANG_HAN', xich_tuong_quan: 'VIEM_NGUYET NGUYET_THUC VAN_NGUYET',
+  lam_duc_su_6: 'VU_NGUYET SONG_NGUYET TINH_NGUYET', lam_tam_6: 'NGUYET_LUAN LOI_NGUYET TINH_NGUYET', lam_chien_binh_6: 'HUYEN_NGUYET NGUYET_PHONG VAN_NGUYET',
+  hac_nguyet_ky_si: 'NGUYET_THUC NGUYET_BO KINH_HOA', tu_te_anh_trang: 'NGUYET_SA NGUYET_NGHE_TIEN NGUYET_QUANG_TIEN', tu_te_anh_trang_ngoc: 'VU_NGUYET NGUYET_NGHE_TIEN THUY_NGUYET_TIEN',
+  tu_te_anh_trang_han: 'VU_NGUYET THUY_NGUYET_TIEN NGUYET_MANG_TIEN', xich_song_hon: 'NGUYET_THUC NGUYET_QUANG_TIEN NGUYET_MANG_TIEN', lam_thanh_tuong: 'LOI_NGUYET THUY_NGUYET_TIEN NGUYET_QUANG_TIEN',
+  hac_nguyet_thiet_ky: 'NGUYET_BO NGUYET_MANG_TIEN NGUYET_QUANG_TIEN', nu_hoang_trang_non: 'MAN_NGUYET VU_NGUYET KINH_NGUYET_TIEN THUY_NGUYET_TIEN NGUYET_QUANG_TIEN QUANG_HAN VAN_NGUYET KINH_HOA'
+};
+/* the Gu and killer moves a beast works, given the highest rank it comes in; with several ranks the Gu say from which rank they join in */
+const moonGu = (model, rows) => {
+  const top = Math.max(...rows.map(r => r.rank));
+  const mine = MOON_ARTS[model].split(' ').map(k => MOON_MOVES[k]).filter(m => m[0] <= top);
+  return `<p>${L('Cổ trăng dùng', 'Moon Gu worked', '所用月道蛊')}: ${mine.map(([r, what, cd]) => (Array.isArray(what) ? `<span class="tag immortal">${L('Sát chiêu', 'Killer move', '杀招')}</span> ${esc(T(what))}` : item(what)) + (rows.length > 1 && r > Math.min(...rows.map(x => x.rank)) ? ` <small>(${rankName(r)}+)</small>` : '') + ` <small>${cd / 20}${L(' giây', ' s', '秒')}</small>`).join(' · ')}</p>`;
+};
+
 const STAR_BEASTS = [
   ['bang_tinh_thu', ['bang_tinh_thu'], ['Nổ băng 10 khối: làm chậm nặng và đóng băng.', 'Ice nova, 10 blocks: heavy Slowness and freezing.', '10格冰爆：重度减速并冰冻。']],
   ['hac_dieu_tinh_thu', ['hac_dieu_tinh_thu'], ['Quật đuôi 6 khối, hất văng mạnh.', 'Tail whip, 6 blocks, strong knockback.', '6格甩尾，强力击退。']],
@@ -47,7 +73,7 @@ function pageBestiary() {
   const moon = key => MOON_BEASTS.filter(m => m[1] === key).map(([model, , drops, art]) => {
     const rows = beastRows(model);
     return creature(model, famName(rows[0].n[LI]), `<p class="tags">${rows.map(r => `<span class="tag">${rankName(r.rank)}</span>`).join('')}</p>`,
-      `<p>${T(art)}</p>${statTable(rows)}<p>${L('Rơi', 'Drops', '掉落')}: ${Object.entries(drops).map(([r, id]) => item(id)).join(' · ')}</p>`);
+      `<p>${T(art)}</p>${moonGu(model, rows)}${statTable(rows)}<p>${L('Rơi', 'Drops', '掉落')}: ${Object.entries(drops).map(([r, id]) => item(id)).join(' · ')}</p>`);
   }).join('');
   const star = STAR_BEASTS.map(([model, ids, art]) => {
     const rows = ids.map(id => W.beasts.find(b => b.id === id));
@@ -57,6 +83,7 @@ function pageBestiary() {
 <p class="lead">${L('Chỉ số dưới đây là chỉ số gốc. Cấp quái và bảng độ khó còn nhân lên: xem <a href="#/beasts">máy tính quái thú</a>.', 'The numbers below are base stats. Mob level and the difficulty board raise them: see the <a href="#/beasts">beast calculator</a>.', '以下为基础数值，怪物等级与难度面板会再提升：见<a href="#/beasts">兽类计算器</a>。')}</p>
 <div class="box warn"><p>${L('Thú 6–8 chuyển có giáp và máu cực cao, đòn đánh hàng triệu. Đừng đến gần nếu chưa đủ mạnh.', 'Rank 6–8 beasts have huge armour and health and hit for millions. Stay away until you are strong enough.', '六至八转兽护甲与生命极高，攻击以百万计。实力不足切勿靠近。')}</p></div>
 <h2>${L('Nguyệt thú (Quảng Hàn Nguyệt Vực)', 'Moon beasts (Vast Cold Moon Realm)', '月兽（广寒月域）')}</h2>
+<p>${L('Nguyệt thú dùng chính cổ nguyệt đạo: cổ phàm theo chuyển của thú, sát chiêu từ lục chuyển, tiên cổ từ thất chuyển, bát chuyển có cả hai. Đòn là bội số đòn của chính thú nên cổ mạnh bằng kẻ dùng nó. Sát chiêu mở màn sau 10 giây, tiên cổ sau 4 giây, các chiêu cách nhau 3,5 giây; thú chọn loại cao nhất đã nghỉ xong (tầm 24 khối, bát chuyển 32). Cổ tiên của thú không rơi ra và không lấy mất cổ duy nhất của người chơi. Số giây cạnh mỗi cổ là thời gian hồi.', 'Moon beasts work the moon-path Gu themselves: mortal Gu by the beast’s rank, killer moves at rank 6, immortal Gu at rank 7, both at rank 8. A blow is a multiple of the beast’s own, so a Gu is as strong as its wielder. Killer moves open after 10 s, immortal Gu after 4 s, with 3.5 s between moves; it picks the highest tier that has rested (range 24 blocks, rank 8: 32). A beast’s immortal Gu never drops and never takes the one of its kind from the players. The seconds beside each Gu are its cooldown.', '月兽亲自使用月道蛊：凡蛊按其转数，六转起用杀招，七转起用仙蛊，八转两者兼有。攻击为自身攻击的倍数，故蛊与使用者一样强。杀招10秒后开场，仙蛊4秒后，招间隔3.5秒；优先使用已冷却的最高阶（射程24格，八转32格）。兽的仙蛊不会掉落，也不会夺走玩家的唯一仙蛊。每个蛊旁的秒数为冷却。')}</p>
 <p>${L('Con nào xuất hiện tùy trăng đang lên. Đòn “+ %” là phần trăm máu tối đa của bạn bị trừ thêm mỗi đòn.', 'Which ones walk depends on the moon. “+ %” is an extra share of your max health taken by each blow.', '出现何种取决于当前月相。“+%”为每击额外扣除的最大生命比例。')}</p>
 ${Object.entries(MOONS).map(([key, m]) => `<h3 class="moon" style="border-color:${m[3]}">${T(m.slice(0, 3))}</h3><div class="beasts">${moon(key)}</div>`).join('')}
 <h2>${L('Tinh thú (Vạn Tinh Phi Huỳnh)', 'Star beasts (Myriad Star Firefly Land)', '星兽（万星飞萤地域）')}</h2>
@@ -67,7 +94,7 @@ ${Object.entries(MOONS).map(([key, m]) => `<h3 class="moon" style="border-color:
 <div class="box"><h3>${L('Kiếm tu trên Trường Thành', 'Sword cultivators of the Wall', '长城剑修')}</h3>
 <p>${L('Cổ sư chính đạo cầm kiếm, ngũ chuyển, tu kiếm đạo. Tuần tra và giữ thành, thay phiên dùng Phi Kiếm, Kiếm Ý, Kiếm Độn, Kiếm Mạc, mỗi đòn cổ 250.000 sát thương gốc (bị giáp giảm). Giết họ bị trừ đạo đức và có thể bị truy nã.', 'Righteous Gu masters with swords, rank 5, Sword Path. They patrol and guard the city, using sword Gu in turn for 250,000 base damage (cut by armour). Killing one costs morality and may bring a warrant.', '持剑的正道蛊师，五转剑道。巡逻守城，轮换催动飞剑、剑意、剑遁、剑幕蛊，每击基础伤害25万（受护甲减免）。击杀者扣道德，可能被通缉。')}</p></div>
 <div class="box"><h3>${L('Sinh vật trong Mộng giới', 'Creatures of the Dream Realm', '梦界生灵')}</h3>
-<p>${L('<b>Mộng Dương</b> (cừu hồng) rơi Mộng Vân Nhung. <b>Mộng Yểm</b> (bóng ma bay) chỉ có từ tầng 3 trở ra, rơi Ác Mộng Tinh Hoa. Đòn của sinh vật mộng trừ hồn phách: 2% hồn tối đa ở gần tâm, tới 12% ở xa.', '<b>Dream Sheep</b> (pink) drop dream fleece. <b>Nightmares</b> (flying phantoms) appear from tier 3 on and drop nightmare essence. Their blows drain soul: 2% of max near the centre, up to 12% far out.', '<b>梦羊</b>（粉色）掉落梦云绒。<b>梦魇</b>（飞影）第3层起出现，掉落噩梦精华。梦中生灵攻击扣魂魄：近中心2%，远处至多12%。')}</p></div>
+<p>${L('<b>Mộng Dương</b> (cừu hồng) rơi Mộng Vân Nhung. <b>Mộng Yểm</b> (bóng ma bay) chỉ có từ tầng 3 trở ra, rơi Ác Mộng Tinh Hoa. Đòn của sinh vật mộng trừ hồn phách: 2% hồn tối đa ở gần tâm, tới 14% ở vòng ngoài cùng (xem bảng 9 vòng).', '<b>Dream Sheep</b> (pink) drop dream fleece. <b>Nightmares</b> (flying phantoms) appear from tier 3 on and drop nightmare essence. Their blows drain soul: 2% of max near the centre, up to 14% in the outermost ring (see the ring table).', '<b>梦羊</b>（粉色）掉落梦云绒。<b>梦魇</b>（飞影）第3层起出现，掉落噩梦精华。梦中生灵攻击扣魂魄：近中心2%，远处至多14%（见九环表）。')}</p></div>
 <div class="box"><h3>${L('Tinh Anh', 'Elites', '精英')}</h3>
 <p>${L('Quái của mod Cổ Chân Nhân có thể thành Tinh Anh (10% trong trọng địa). Mỗi con 1–2 đặc tính (2–3 nếu cấp từ 10): Cuồng Nộ (+30% đòn), Giáp Dày (+10 giáp), Hồi Phục (1% máu/giây), Tốc Hành (+30% tốc), Phản Đòn (phản 15%), Hút Máu (hồi 20% sát thương gây ra), Bất Khuất (sống lại 1 lần với 1/3 máu).', 'Beasts may be elite (10% in strongholds), with 1–2 traits (2–3 from level 10): Fury (+30% damage), Plated (+10 armour), Regenerating (1% health/s), Swift (+30% speed), Thorns (reflects 15%), Leech (heals 20% of damage dealt), Undying (revives once at 1/3 health).', '野兽可成为精英（重地内10%），带1–2项特性（10级起2–3项）：狂怒（伤害+30%）、厚甲（护甲+10）、再生（每秒1%生命）、迅捷（速度+30%）、反伤（反弹15%）、吸血（回复所造成伤害的20%）、不屈（以1/3生命复活一次）。')}</p></div>
 </div>`;
@@ -77,6 +104,13 @@ const LANDS = {
   moon: ['Quảng Hàn Nguyệt Vực', 'Vast Cold Moon Realm', '广寒月域'], star: ['Vạn Tinh Phi Huỳnh', 'Myriad Star Firefly Land', '万星飞萤地域'],
   wall: ['Kiếm Khí Trường Thành', 'Sword Qi Great Wall', '剑气长城'], waste: ['Man Hoang', 'Wild Barrens', '蛮荒'], dream: ['Mộng giới', 'Dream Realm', '梦界']
 };
+
+/* MongVong: the nine rings of the dream, the health of a beast of that rank (a creature has a tenth) and the share of the soul one blow takes */
+const DREAM_RINGS = [['Đào Hoa Mỹ Mộng', 'Peach Blossom Sweet Dream', '桃花美梦'], ['Đồng Niên Cố Mộng', 'Childhood Old Dream', '童年故梦'], ['Hoàng Lương Hư Mộng', 'Golden Millet Empty Dream', '黄粱虚梦'],
+  ['Ly Biệt Sầu Mộng', 'Parting Sorrow Dream', '离别愁梦'], ['Mê Thất Loạn Mộng', 'Lost and Tangled Dream', '迷失乱梦'], ['Cô Tịch Hàn Mộng', 'Lonely Cold Dream', '孤寂寒梦'],
+  ['Huyết Lệ Ác Mộng', 'Bloody Tears Nightmare', '血泪噩梦'], ['Vạn Niệm Tử Mộng', 'Deathly Thoughts Dream', '万念死梦'], ['Vô Gian Tuyệt Mộng', 'Abyssal Hopeless Dream', '无间绝梦']];
+const DREAM_HP = [500, 1500, 5000, 35000, 370000, 32e6, 90e6, 650e6, 1.5e9];
+const DREAM_SHARE = [2, 3, 4, 5, 6, 7, 9, 11, 14];
 
 const DREAM_PLACES = [
   [['Cánh hoa hồng rơi', 'Pink petals', '粉色花簇'], 'mong_hoa_phan', 1], [['Mạng nhện', 'Cobweb', '蜘蛛网'], 'mong_ti', 1], [['Cụm thạch anh tím', 'Amethyst cluster', '紫水晶簇'], 'mong_tinh_sa', 2],
@@ -118,10 +152,12 @@ ${land('waste', '#9a5a3a', names.waste, [L('Bên kia Trường Thành', 'Beyond 
       L('Có tháp công thành cháy, xương yêu thú khổng lồ và trại yêu tộc ở xa hơn.', 'Burnt siege towers, giant beast bones and, further out, demon camps.', '有焚毁的攻城塔、巨兽骸骨，更远处是妖族营地。')
     ]))}
 ${land('dream', '#c9a6e8', names.dream, [L('Chiều không gian riêng', 'Its own dimension', '独立维度'), L('Mộng đạo', 'Dream Path', '梦道')], list([
-      L('Vào bằng cách ngủ trên giường (có tỉ lệ, xem <a href="#/world/dream">Mộng đạo</a>). Ở 4 phút, hồi 10 phút; <code>/monggioi tinh</code> để tỉnh sớm.', 'Enter by sleeping in a bed (by chance, see <a href="#/world/dream">Dreams</a>). You stay 4 minutes, 10 minute cooldown; <code>/monggioi tinh</code> wakes you.', '卧床睡眠有几率进入（见<a href="#/world/dream">梦道</a>）。停留4分钟，冷却10分钟；<code>/monggioi tinh</code>可提前醒来。'),
+      L('Vào bằng cách ngủ trên giường (có tỉ lệ, xem <a href="#/world/dream">Mộng đạo</a>). Tỉnh lúc 7 giờ sáng theo đồng hồ game (hoặc <code>/monggioi tinh</code>), hồi 10 phút. Mỗi giấc mơ là một vùng riêng, không ai khác ở trong và không bao giờ được lưu.', 'Enter by sleeping in a bed (by chance, see <a href="#/world/dream">Dreams</a>). You wake at 7 a.m. on the game clock (or with <code>/monggioi tinh</code>), 10 minute cooldown. Every dream is a region of its own, shared with no other dreamer and never saved.', '卧床睡眠有几率进入（见<a href="#/world/dream">梦道</a>）。游戏时间早上7点醒来（或用<code>/monggioi tinh</code>提前醒来），冷却10分钟。每个梦境都是独立区域，不与他人共享，也不会保存。'),
       L('Đồ trong túi được cất (trừ cổ mộng đạo) và trả lại khi tỉnh. Không phá, không đặt khối được, chỉ hái được hoa lá và tinh thể. Sắp chết thì mộng vỡ, bạn tỉnh.', 'Your inventory is put away (except Dream Gu) and returned on waking. Nothing can be built or broken except the flora and crystals. A killing blow only shatters the dream.', '背包物品暂存（梦道蛊除外），醒时归还。仅可采摘花草晶体，不可破坏或放置。濒死则梦碎醒来。'),
-      L('Đảo bay chia 4 tầng theo khoảng cách từ tâm: dưới 400, 1.000, 1.800 khối và xa hơn. Đa số giấc mơ rơi vào tầng nông (60%), tầng 4 chỉ 2%.', 'Floating islands in 4 tiers by distance from the centre: under 400, 1,000, 1,800 blocks and beyond. Most dreams are shallow (60%); tier 4 only 2%.', '浮岛按距中心分4层：400、1000、1800格以内及更远。多数梦境浅层（60%），第4层仅2%。')
-    ]) + table([L('Hái ở', 'Gather from', '采自'), L('Được', 'Gives', '产出'), L('Tầng cổ tài', 'Material tier', '蛊材层级')], DREAM_PLACES.map(([block, id, tier]) => [T(block), item(id), tier])))}
+      L('Cổ tài chia 4 tầng theo khoảng cách từ tâm: dưới 400, 1.000, 1.800 khối và xa hơn; xa tâm càng sâu, cổ tài càng hiếm. Bạn thường rơi vào chỗ nông (60% trong 380 khối đầu, 28% đến 950, 10% đến 1.750, 2% xa hơn).', 'Materials come in 4 tiers by distance from the centre: under 400, 1,000, 1,800 blocks and beyond; the deeper, the rarer. You usually land shallow (60% within 380 blocks, 28% to 950, 10% to 1,750, 2% further).', '蛊材按距中心分4层：400、1000、1800格以内及更远，越深越稀有。通常落在浅处（60%在380格内，28%至950格，10%至1750格，2%更远）。'),
+      L('Chia theo khoảng cách còn có <b>9 vòng</b> (bảng dưới): mỗi vòng một giấc mơ riêng, sinh vật mạnh bằng thú cùng chuyển (một phần mười máu). Từ vòng 3 có cừu hóa sói: đến gần 6 khối hoặc đánh vào nó là nó lột xác. Sinh vật rơi cổ tài của tầng mình.', 'Distance also divides the realm into <b>9 rings</b> (table below): each its own dream, with creatures as strong as a beast of that rank (a tenth of its health). From ring 3 some sheep are wolves in disguise: come within 6 blocks or strike one and it throws off the fleece. Creatures drop the materials of their tier.', '距离还把梦界分为<b>9环</b>（见下表）：每环一种梦境，生灵强度相当于同转野兽（生命为其十分之一）。第3环起有披羊皮的狼：靠近6格或攻击它就会现形。生灵掉落所在层级的蛊材。'),
+      L('<b>Quán kê Hoàng Lương</b> thỉnh thoảng nằm trên đảo. Rương trong quán chứa 3 loại cổ tài mộng đạo cùng tầng với chỗ đứng (mỗi loại 1–3), 2 cổ hoang mộng đạo 1–3 chuyển chưa luyện và 1 Mộng Đạo Tâm Đắc (chuột phải: +30 đến 60 lưu phái mộng đạo). Mỗi người chỉ lấy đầy tối đa 3 rương trong một giấc mơ. Cổ hoang: giữ chuột phải 10 giây, tốn chân nguyên mỗi giây, cần đạt đủ chuyển.', 'The <b>Golden Millet inn</b> now and then stands on an island. Its chest holds 3 kinds of dream materials of the tier you stand in (1–3 each), 2 unrefined wild dream Gu of rank 1–3 and 1 Dream Insight (right click: +30 to 60 Dream school). A dreamer gets at most 3 chests filled in one dream. A wild Gu: hold right click for 10 seconds, paying essence each second; you need its rank.', '<b>黄粱客栈</b>偶尔坐落于岛上。箱子里有与所在层级相同的3种梦道蛊材（各1–3个）、2只未炼化的一至三转梦道野蛊和1份梦道心得（右键：梦道流派+30至60）。每人每个梦境最多开满3个箱子。野蛊：按住右键10秒，每秒耗真元，须达到相应转数。')
+    ]) + table([L('Hái ở', 'Gather from', '采自'), L('Được', 'Gives', '产出'), L('Tầng cổ tài', 'Material tier', '蛊材层级')], DREAM_PLACES.map(([block, id, tier]) => [T(block), item(id), tier])) + table([L('Vòng', 'Ring', '环'), L('Từ (khối)', 'From (blocks)', '起（格）'), L('Giấc mơ', 'Dream', '梦境'), L('Máu sinh vật', 'Creature health', '生灵生命'), L('Hồn phách mỗi đòn', 'Soul per blow', '每击魂魄')], DREAM_RINGS.map((r, i) => [i + 1 + (i === 8 ? ' (' + L('Á Tiên Tôn', 'Quasi Venerable', '亚仙尊') + ')' : ' · ' + rankName(i + 1)), i ? big([400, 700, 1000, 1400, 1800, 2300, 2900, 3600][i - 1]) : '0', T(r), big(DREAM_HP[i] / 10), DREAM_SHARE[i] + '%'])))}
 <h2>${L('Luật chung về vùng đất', 'Rules for all lands', '地域通则')}</h2>
 ${list([
     L('<b>Trọng địa</b> (biome đặc thù của Cổ Chân Nhân, biome sao, trăng và vùng Trường Thành): quái cấp 8–13, có Tinh Anh, thú yếu 1–3 chuyển bị thưa bớt.', '<b>Strongholds</b> (special Gu Zhen Ren biomes, the star and moon lands, the Wall): level 8–13, elites, fewer rank 1–3 beasts.', '<b>重地</b>（蛊真人特殊地域、星月地域与长城）：怪物8–13级，有精英，一至三转兽减少。'),
