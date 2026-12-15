@@ -16,7 +16,7 @@ const Game = (() => {
   function script(src) {
     return new Promise((ok, no) => {
       const s = document.createElement('script');
-      s.src = src + '?v=6'; s.onload = ok; s.onerror = () => { s.remove(); no(); };
+      s.src = src + '?v=7'; s.onload = ok; s.onerror = () => { s.remove(); no(); };
       document.head.appendChild(s);
     });
   }
@@ -28,6 +28,7 @@ const Game = (() => {
     const jobs = [];
     if (!window.GAME) jobs.push(script('data/game.js'));
     if (!window.GAME_MOBS) jobs.push(script('data/game_mobs.js'));
+    if (!window.GAME_STATS) jobs.push(script('data/game_stats.js'));
     if (!(window.GAME_T && window.GAME_T[lang])) jobs.push(script(`data/game_${lang}.js`));
     Promise.all(jobs).then(() => { waiting = ''; done(); }, () => { waiting = ''; failed = true; done(); });
   }
@@ -105,6 +106,17 @@ const Game = (() => {
       <span class="count" id="g-count">${res.n}</span></div><div id="g-list">${res.html}</div>`;
   }
 
+
+  /* stats read from the running game: health, armor, attack and size of a creature */
+  function stats(r) {
+    const t = r[1] === 'creature' && window.GAME_STATS && window.GAME_STATS[r[0]];
+    if (!t) return '';
+    const n = v => v >= 1e8 ? (v / 1e6).toFixed(0) + 'M' : v >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : v >= 1e4 ? (v / 1e3).toFixed(1).replace(/\.0$/, '') + 'k' : String(Math.round(v * 10) / 10);
+    const row = (k, v) => `<tr><td>${k}</td><td><b>${v}</b></td></tr>`;
+    return `<div class="box tip"><p>${t[5] ? L('Sinh vật thù địch: chủ động tấn công người chơi.', 'Hostile creature: attacks players on sight.', '敌对生物：会主动攻击玩家。') : L('Sinh vật trung lập hoặc NPC: không tự tấn công người chơi.', 'Neutral creature or NPC: does not attack players by itself.', '中立生物或NPC：不会主动攻击玩家。')}</p>
+      <table class="stats">${row(L('Máu tối đa', 'Max health', '最大生命'), n(t[0]))}${row(L('Giáp', 'Armor', '护甲'), t[1])}${row(L('Sát thương', 'Attack damage', '攻击伤害'), t[2] < 0 ? L('không có đòn cận chiến', 'no melee attack', '无近战攻击') : n(t[2]))}${row(L('Kích thước', 'Size', '体型'), `${t[3]} × ${t[4]} ${L('khối', 'blocks', '格')}`)}</table></div>`;
+  }
+
   function item(id) {
     if (!byId) byId = new Map(rows().map((r, i) => [r[0], i]));
     const i = byId.get(id);
@@ -115,6 +127,7 @@ const Game = (() => {
       ? rows().map((_, k) => k).filter(k => k !== i && text(k)[1].some(l => l.includes(own))).slice(0, 60) : [];
     return `<p class="crumbs"><a href="#/game">${L('Toàn mod', 'Whole mod', '整个模组')}</a> › <a href="#/game/${r[1]}">${catName(r[1])}</a></p>
       <div class="head">${icon(i, 'big')}<div><h1>${fmt([title])}</h1><div class="tags">${rankTag(r[2])}${path(r[3]) ? `<span class="tag path">${path(r[3])}</span>` : ''}<span class="tag">${catName(r[1])}</span></div><code>${esc(r[0])}</code></div></div>
+      ${stats(r)}
       ${lines.length ? `<div class="box tip">${lines.map(l => `<p>${fmt([l]) || '&nbsp;'}</p>`).join('')}</div>` : `<p class="lead">${L('Mod không ghi mô tả.', 'The mod gives no description.', '模组未提供说明。')}</p>`}
       ${used.length ? `<h2>${L('Được nhắc tới trong', 'Mentioned in', '相关条目')}</h2><div class="grid">${used.map(card).join('')}</div>` : ''}`;
   }
