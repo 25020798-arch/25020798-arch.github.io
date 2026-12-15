@@ -16,7 +16,7 @@ const Game = (() => {
   function script(src) {
     return new Promise((ok, no) => {
       const s = document.createElement('script');
-      s.src = src + '?v=5'; s.onload = ok; s.onerror = () => { s.remove(); no(); };
+      s.src = src + '?v=6'; s.onload = ok; s.onerror = () => { s.remove(); no(); };
       document.head.appendChild(s);
     });
   }
@@ -27,6 +27,7 @@ const Game = (() => {
     failed = false;
     const jobs = [];
     if (!window.GAME) jobs.push(script('data/game.js'));
+    if (!window.GAME_MOBS) jobs.push(script('data/game_mobs.js'));
     if (!(window.GAME_T && window.GAME_T[lang])) jobs.push(script(`data/game_${lang}.js`));
     Promise.all(jobs).then(() => { waiting = ''; done(); }, () => { waiting = ''; failed = true; done(); });
   }
@@ -42,6 +43,7 @@ const Game = (() => {
 
   function icon(i, size) {
     const r = rows()[i];
+    if (r[1] === 'creature' && window.GAME_MOBS && window.GAME_MOBS.has(r[0])) return `<img class="ico mob ${size || ''}" src="img/creature/${r[0].replace(':', '__')}.png" alt="" loading="lazy" decoding="async">`;
     if (r[4] < 0) return `<span class="ico glyph ${size || ''}" aria-hidden="true">${esc(name(i).charAt(0))}</span>`;
     const [cols, height] = window.GAME.sheet;
     const x = r[4] % cols / (cols - 1) * 100, y = Math.floor(r[4] / cols) / (height - 1) * 100;

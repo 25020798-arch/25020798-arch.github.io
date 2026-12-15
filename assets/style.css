@@ -80,6 +80,7 @@ a.card:hover { border-color: var(--jade); box-shadow: var(--shadow); }
 .ico.mini { width: 24px; height: 24px; }
 /* like an inventory slot: many item textures are pure white (or near black) and vanish on the page colour */
 img.ico { background: var(--slot); border-radius: 8px; padding: 3px; }
+img.ico.mob { image-rendering: auto; object-fit: contain; object-position: center; padding: 2px; }
 img.ico.mini { padding: 2px; border-radius: 5px; vertical-align: middle; }
 .glyph { display: grid; place-items: center; border-radius: 8px; background: var(--panel-2); color: var(--soft); font-family: var(--serif); }
 
