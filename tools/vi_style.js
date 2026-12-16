@@ -30,6 +30,14 @@ const rules = [
   [/^Cổ phương luyện chế /, 'Cổ phương luyện '],
   [new RegExp('^(Cổ phương luyện )' + RANK + ' (.+?)\\s*$'), (m, head, rank, name) => `${head}${name} ${rank.toLowerCase()}`],
   [new RegExp('^(Cổ phương luyện .+?) ' + RANK + '\\s*$'), (m, head, rank) => `${head} ${rank.toLowerCase()}`],
+  [/^Sát chiêu (?:tàn khuyết |tàn phá |Tàn phương )(.+?) *$/, 'Sát chiêu $1 (tàn phương)'],
+  [/^Sát [Cc]hiêu (?:Tàn Phá - )?(.+?)(?: bị Tàn phương| bị tàn khuyết| tàn khuyết| tàn phá| không hoàn chỉnh) *$/, 'Sát chiêu $1 (tàn phương)'],
+  [/^Cần suy (?:tính|toán) hoàn chỉnh mới có thể sử dụng/, 'Phải suy toán đầy đủ mới dùng được'],
+  [/^Tham ngộ có thể nâng cao (lượng lớn|cực lớn|một ít) tu vi (.+?) *$/, (m, q, p) => `Tham ngộ để tăng ${q === 'một ít' ? 'một ít' : q === 'cực lớn' ? 'rất nhiều' : 'nhiều'} tu vi ${p}`],
+  [/^Tham ngộ có thể nâng cao tu vi /, 'Tham ngộ để tăng tu vi '],
+  [/^Cần đạt (?:đến |tới )?(.+?) mới có thể tham ngộ/, 'Phải đạt $1 mới tham ngộ được'],
+  [/^Không có bất kỳ ngưỡng giới hạn nào/, 'Không đòi hỏi điều kiện gì'],
+  [/^(Hạt giống (.+?)), có thể thông qua gieo trồng để nhận được \2 hoàn chỉnh\.?/, '$1, đem gieo sẽ mọc thành $2.'],
   [/ +$/, '']
 ];
 const fix = s => over.get(s) || rules.reduce((t, [a, b]) => t.replace(a, b), s);
