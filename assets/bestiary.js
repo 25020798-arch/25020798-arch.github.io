@@ -9,8 +9,8 @@ const MOON_BEASTS = [
   ['moon_glow', 'SUONG', { 3: 'nguyet_hoa_phan', 4: 'ngan_huy_ti', 5: 'tho_nguyet_mao' }, ['Tung bụi trăng quanh mình: làm chậm, yếu.', 'Bursts moon dust around itself: Slowness, Weakness.', '周身撒月尘：减速、虚弱。']],
   ['can_ve_anh_trang', 'SUONG', { 6: 'thiem_cung_ngoc_tuy' }, ['Quét vòng quanh người, hất văng.', 'A sweeping ring that knocks foes back.', '环身横扫并击退。']],
   ['tu_te_anh_trang', 'SUONG', { 7: 'van_nguyet_quang_hoa' }, ['Bắn tia trăng và hồi 10% máu cho đồng loại quanh đó.', 'A moonbeam; heals nearby moon beasts by 10%.', '射月光，并为周围月兽回复10%生命。']],
-  ['tu_te_anh_trang_ngoc', 'SUONG', { 7: 'thuy_nguyet_kinh_tinh' }, ['Như Tư Tế Tuyết Nguyệt, áo màu ngọc.', 'Like the Snow Priestess, in jade colours.', '同雪月祭司，碧色衣。']],
-  ['tu_te_anh_trang_han', 'SUONG', { 7: 'quang_han_nguyet_phach' }, ['Như Tư Tế Tuyết Nguyệt, áo màu băng lam.', 'Like the Snow Priestess, in cold blue.', '同雪月祭司，寒蓝衣。']],
+  ['tu_te_anh_trang_ngoc', 'SUONG', { 7: 'thuy_nguyet_kinh_tinh' }, ['Như Tư Tế Tuyết Nguyệt, áo màu ngọc.', 'Like the Snow Moon Priestess, in jade colours.', '同雪月祭司，碧色衣。']],
+  ['tu_te_anh_trang_han', 'SUONG', { 7: 'quang_han_nguyet_phach' }, ['Như Tư Tế Tuyết Nguyệt, áo màu băng lam.', 'Like the Snow Moon Priestess, in cold blue.', '同雪月祭司，寒蓝衣。']],
   ['nu_hoang_trang_non', 'SUONG', { 8: 'trang_non_vuong_tuy' }, ['Trùm lớn, thay phiên ba chiêu: gọi 3 bướm 5 chuyển, quét lưỡi liềm 14 khối, bắn trăng vào mọi kẻ địch trong 32 khối. Chỉ hiện ở sát nơi giam trăng; chết thì một ngày Minecraft sau mới trở lại.', 'The great boss, with three arts in turn: calls 3 rank 5 moths, sweeps a 14 block crescent, strikes every foe within 32 blocks with moonlight. Only rises next to the chained moon; returns one Minecraft day after death.', '首领，三式轮换：召3只五转月蛾、14格月弧横扫、以月光击中32格内所有敌人。仅现于囚月处旁；死后一个游戏日方复生。']],
   ['huyet_lang_khach', 'XICH', { 4: 'han_nguyet_ngoc' }, ['Lướt tới, chém đôi liên tiếp.', 'Dashes in with a double slash.', '突进连斩两刀。']],
   ['huyet_lang_khach_5', 'XICH', { 5: 'ngan_que_chi' }, ['Lướt tới, chém đôi liên tiếp.', 'Dashes in with a double slash.', '突进连斩两刀。']],
@@ -86,7 +86,7 @@ function pageBestiary() {
 <p>${L('Nguyệt thú dùng chính cổ nguyệt đạo: cổ phàm theo chuyển của thú, sát chiêu từ lục chuyển, tiên cổ từ thất chuyển, bát chuyển có cả hai. Đòn là bội số đòn của chính thú nên cổ mạnh bằng kẻ dùng nó. Sát chiêu mở màn sau 10 giây, tiên cổ sau 4 giây, các chiêu cách nhau 3,5 giây; thú chọn loại cao nhất đã nghỉ xong (tầm 24 khối, bát chuyển 32). Cổ tiên của thú không rơi ra và không lấy mất cổ duy nhất của người chơi. Số giây cạnh mỗi cổ là thời gian hồi.', 'Moon beasts work the moon-path Gu themselves: mortal Gu by the beast’s rank, killer moves at rank 6, immortal Gu at rank 7, both at rank 8. A blow is a multiple of the beast’s own, so a Gu is as strong as its wielder. Killer moves open after 10 s, immortal Gu after 4 s, with 3.5 s between moves; it picks the highest tier that has rested (range 24 blocks, rank 8: 32). A beast’s immortal Gu never drops and never takes the one of its kind from the players. The seconds beside each Gu are its cooldown.', '月兽亲自使用月道蛊：凡蛊按其转数，六转起用杀招，七转起用仙蛊，八转两者兼有。攻击为自身攻击的倍数，故蛊与使用者一样强。杀招10秒后开场，仙蛊4秒后，招间隔3.5秒；优先使用已冷却的最高阶（射程24格，八转32格）。兽的仙蛊不会掉落，也不会夺走玩家的唯一仙蛊。每个蛊旁的秒数为冷却。')}</p>
 <p>${L('Con nào xuất hiện tùy trăng đang lên. Đòn “+ %” là phần trăm máu tối đa của bạn bị trừ thêm mỗi đòn.', 'Which ones walk depends on the moon. “+ %” is an extra share of your max health taken by each blow.', '出现何种取决于当前月相。“+%”为每击额外扣除的最大生命比例。')}</p>
 ${Object.entries(MOONS).map(([key, m]) => `<h3 class="moon" style="border-color:${m[3]}">${T(m.slice(0, 3))}</h3><div class="beasts">${moon(key)}</div>`).join('')}
-<h2>${L('Tinh thú (Vạn Tinh Phi Huỳnh)', 'Star beasts (Myriad Star Firefly Land)', '星兽（万星飞萤地域）')}</h2>
+<h2>${L('Tinh thú (Vạn Tinh Phi Huỳnh)', 'Star beasts (Myriad Star Fireflies)', '星兽（万星飞萤）')}</h2>
 <p>${L('Rơi cổ tài tinh đạo; kình và tinh long cao chuyển còn có thể rơi tiên tài.', 'They drop star path materials; the whales and higher dragons can drop immortal ones.', '掉落星道蛊材；巨鲸与高转星龙还可能掉落仙材。')} <a href="#/materials">${L('→ Cổ tài', '→ Materials', '→ 蛊材')}</a></p>
 <div class="beasts">${star}</div>
 <h2>${L('Những kẻ khác', 'Others', '其他')}</h2>
@@ -101,7 +101,7 @@ ${Object.entries(MOONS).map(([key, m]) => `<h3 class="moon" style="border-color:
 }
 
 const LANDS = {
-  moon: ['Quảng Hàn Nguyệt Vực', 'Vast Cold Moon Realm', '广寒月域'], star: ['Vạn Tinh Phi Huỳnh', 'Myriad Star Firefly Land', '万星飞萤地域'],
+  moon: ['Quảng Hàn Nguyệt Vực', 'Vast Cold Moon Realm', '广寒月域'], star: ['Vạn Tinh Phi Huỳnh', 'Myriad Star Fireflies', '万星飞萤'],
   wall: ['Kiếm Khí Trường Thành', 'Sword Qi Great Wall', '剑气长城'], waste: ['Man Hoang', 'Wild Barrens', '蛮荒'], dream: ['Mộng giới', 'Dream Realm', '梦界']
 };
 
