@@ -7,6 +7,7 @@ Wiki không chính thức cho mod Minecraft "Chân Võ Kiếm". Site: https://ch
 - `assets/`: `style.css` (nền), `soft.css` (lớp "soft" đè lên), `soft-fx.css/js`, `app.js` (router, tìm kiếm), `content.js`, `gu.js`, `beasts.js`, `bestiary.js`, `formations.js`, `game.js`.
 - `data/`: dữ liệu lấy từ mã nguồn mod. `img/`: ảnh.
 - `tools/check.js`: kiểm tra cú pháp JS và ảnh thiếu.
+- `tools/vi_style.js` + `tools/vi_overrides/`: viết lại cho tự nhiên phần chữ tiếng Việt của toàn mod. Mỗi lần dựng lại `data/game_vi.js` thì chạy `node tools/vi_style.js`.
 - `CNAME`: tên miền tùy chỉnh.
 
 ## Deploy

@@ -16,7 +16,7 @@ const Game = (() => {
   function script(src) {
     return new Promise((ok, no) => {
       const s = document.createElement('script');
-      s.src = src + '?v=7'; s.onload = ok; s.onerror = () => { s.remove(); no(); };
+      s.src = src + '?v=9'; s.onload = ok; s.onerror = () => { s.remove(); no(); };
       document.head.appendChild(s);
     });
   }
@@ -67,9 +67,9 @@ const Game = (() => {
         `Every Gu, killer move, recipe, item, creature and effect of <b>guzhenren_cotien ${window.GAME.version}</b>. Names and descriptions come straight from the mod files.`,
         `<b>guzhenren_cotien ${window.GAME.version}</b> 的全部蛊虫、杀招、蛊方、物品、生物与效果。名称与说明直接取自模组文件。`)}</p></div>
       <h2>${L('Tra cứu', 'Browse', '查询')}</h2><div class="grid">${CATS.map(c => `<a class="card" href="#/game/${c[0]}"><div><b>${T(c[1])}</b><span class="meta">${T(c[2])}</span><span class="meta num">${n[c[0]] || 0}</span></div></a>`).join('')}</div>
-      <p class="lead">${L('Phần riêng của mod Chân Võ Kiếm (kiếm trận, máy tính quái thú…) nằm ở dạng wiki kia: bấm Xuân Thu Thiền ở góc.',
-        'The Chân Võ Kiếm addon (sword formations, beast calculator…) is on the other side: press the cicada in the corner.',
-        '真武剑附属模组的内容（剑阵、计算器等）在另一面：点击角落的春秋蝉。')}</p>`;
+      <p class="lead">${L('Nội dung riêng của mod Chân Võ Kiếm (kiếm trận, máy tính quái thú…) nằm ở mặt bên kia của wiki: bấm vào Xuân Thu Thiền ở góc.',
+        'Content for the Chân Võ Kiếm addon (sword formations, the beast calculator…) is on the wiki’s other side: click the cicada in the corner.',
+        '真武剑附属模组的内容（剑阵、兽类计算器等）在维基的另一面，点角落里的春秋蝉就能过去。')}</p>`;
   }
 
   function matches(cat) {
@@ -113,7 +113,7 @@ const Game = (() => {
     if (!t) return '';
     const n = v => v >= 1e8 ? (v / 1e6).toFixed(0) + 'M' : v >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : v >= 1e4 ? (v / 1e3).toFixed(1).replace(/\.0$/, '') + 'k' : String(Math.round(v * 10) / 10);
     const row = (k, v) => `<tr><td>${k}</td><td><b>${v}</b></td></tr>`;
-    return `<div class="box tip"><p>${t[5] ? L('Sinh vật thù địch: chủ động tấn công người chơi.', 'Hostile creature: attacks players on sight.', '敌对生物：会主动攻击玩家。') : L('Sinh vật trung lập hoặc NPC: không tự tấn công người chơi.', 'Neutral creature or NPC: does not attack players by itself.', '中立生物或NPC：不会主动攻击玩家。')}</p>
+    return `<div class="box tip"><p>${t[5] ? L('Sinh vật thù địch, thấy người chơi là tấn công.', 'Hostile: attacks players on sight.', '敌对生物，看到玩家就会攻击。') : L('Sinh vật trung lập hoặc NPC, không chủ động tấn công người chơi.', 'Neutral creature or NPC: won’t attack players first.', '中立生物或 NPC，不会主动攻击玩家。')}</p>
       <table class="stats">${row(L('Máu tối đa', 'Max health', '最大生命'), n(t[0]))}${row(L('Giáp', 'Armor', '护甲'), t[1])}${row(L('Sát thương', 'Attack damage', '攻击伤害'), t[2] < 0 ? L('không có đòn cận chiến', 'no melee attack', '无近战攻击') : n(t[2]))}${row(L('Kích thước', 'Size', '体型'), `${t[3]} × ${t[4]} ${L('khối', 'blocks', '格')}`)}</table></div>`;
   }
 
@@ -128,7 +128,7 @@ const Game = (() => {
     return `<p class="crumbs"><a href="#/game">${L('Toàn mod', 'Whole mod', '整个模组')}</a> › <a href="#/game/${r[1]}">${catName(r[1])}</a></p>
       <div class="head">${icon(i, 'big')}<div><h1>${fmt([title])}</h1><div class="tags">${rankTag(r[2])}${path(r[3]) ? `<span class="tag path">${path(r[3])}</span>` : ''}<span class="tag">${catName(r[1])}</span></div><code>${esc(r[0])}</code></div></div>
       ${stats(r)}
-      ${lines.length ? `<div class="box tip">${lines.map(l => `<p>${fmt([l]) || '&nbsp;'}</p>`).join('')}</div>` : `<p class="lead">${L('Mod không ghi mô tả.', 'The mod gives no description.', '模组未提供说明。')}</p>`}
+      ${lines.length ? `<div class="box tip">${lines.map(l => `<p>${fmt([l]) || '&nbsp;'}</p>`).join('')}</div>` : `<p class="lead">${L('Mod không kèm mô tả.', 'The mod has no description for this.', '模组里没有说明。')}</p>`}
       ${used.length ? `<h2>${L('Được nhắc tới trong', 'Mentioned in', '相关条目')}</h2><div class="grid">${used.map(card).join('')}</div>` : ''}`;
   }
 

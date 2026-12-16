@@ -77,7 +77,7 @@ function phaseChart() {
   ${p.map((a, i) => line(a, p[(i + 1) % 5], 'var(--jade)')).join('')}
   ${[[0, 2], [2, 4], [4, 1], [1, 3], [3, 0]].map(e => line(p[e[0]], p[e[1]], 'var(--seal)', true)).join('')}
   ${p.map((a, i) => `<circle cx="${a[0]}" cy="${a[1]}" r="20" fill="var(--panel)" stroke="var(--line)"/><text x="${a[0]}" y="${a[1] + 3}" text-anchor="middle">${T(names[i])}</text>`).join('')}
-  <text x="8" y="244" style="fill:var(--jade)">— ${L('tương sinh', 'feeds', '相生')}</text><text x="170" y="244" style="fill:var(--seal)">- - ${L('tương khắc', 'overcomes', '相克')}</text></svg>`;
+  <text x="8" y="244" style="fill:var(--jade)">— ${L('tương sinh', 'generates', '相生')}</text><text x="170" y="244" style="fill:var(--seal)">- - ${L('tương khắc', 'overcomes', '相克')}</text></svg>`;
 }
 
 /* ---------------------------------------------------------------- indexes over the data */
@@ -118,12 +118,12 @@ const MERIT_RECIPE = [0, 8, 15, 30, 45, 75], MERIT_SWORD = { 6: 1300, 7: 5900, 8
 const SCROLL_PRICE = { 6: 2000, 7: 6000, 8: 18000 };
 const noSource = id => { const it = W.items[keyOf(id)]; return !!it && it.cat === 'mat' && it.immortal && (it.path === 'tin' || it.path === 'mong'); };
 const noSourceWarn = () => `<div class="box warn"><p><b>${L('Chưa có nguồn:', 'No source yet:', '暂无来源：')}</b> ${L(
-  'mô tả trong game ghi rơi từ Tiên Thú, nhưng bản global không có Tiên Thú.', 'the in-game text says immortal beasts drop it, but the global edition has none.', '游戏内说明写由仙兽掉落，但 global 版没有仙兽。')}</p></div>`;
+  'Mô tả trong game ghi là rơi từ Tiên Thú, nhưng bản global không có Tiên Thú.', 'The in-game text says immortal beasts drop it, but the global edition has none.', '游戏里写的是由仙兽掉落，但 global 版没有仙兽。')}</p></div>`;
 
 /* immortal Gu of the Information and Dream paths: their materials have no source in the global edition */
 const lockedGu = id => { const it = W.items[id]; return !!it && it.cat === 'gu' && it.rank >= 6 && (it.path === 'tin' || it.path === 'mong'); };
 const lockedBox = () => `<div class="box warn"><p><b>${L('Tạm chưa luyện được.', 'Cannot be refined for now.', '暂时无法炼制。')}</b> ${L(
-  'Cổ tài tiên của lưu phái này chưa có nguồn trong bản global.', 'The immortal materials of this path have no source yet in the global edition.', '该流派的仙材在 global 版中暂无来源。')}</p></div>`;
+  'Bản global chưa có nguồn cổ tài tiên cho lưu phái này.', 'The global edition has no way yet to get this path’s immortal materials.', 'global 版目前还拿不到这一流派的仙材。')}</p></div>`;
 
 /* ---------------------------------------------------------------- recipes */
 function recipeBlock(fid) {
@@ -145,7 +145,7 @@ function recipeBlock(fid) {
     }
     body += '</div>';
     const stages = [...new Set(mats.map(m => m.stage).filter(Boolean))].sort((a, b) => a - b);
-    if (stages.length) body += `<p>${L('Ô có mốc % thì bỏ vào khi tiến độ từ mốc đó đến mốc +20%:', 'Slots marked with a % are filled when progress is between that mark and mark + 20%:', '标有百分比的格子，在进度达到该值至该值+20%之间放入：')} ${stages.map(s => `<code>${s}–${Math.min(100, s + 20)}%</code>`).join(' ')}</p>`;
+    if (stages.length) body += `<p>${L('Ô ghi mốc % thì bỏ nguyên liệu vào khi tiến độ nằm trong khoảng từ mốc đó đến mốc +20%:', 'For slots marked with a %, add the material while progress is between that mark and 20% past it:', '标了百分比的格子，要在进度处于该值到该值+20%之间时放入：')} ${stages.map(s => `<code>${s}–${Math.min(100, s + 20)}%</code>`).join(' ')}</p>`;
   }
   return `<h3>${esc(itemName(fid))}</h3>${body}`;
 }
@@ -155,14 +155,14 @@ function obtain(id) {
   if (!it) return '';
   if (madeBy[id]) madeBy[id].forEach(f => {
     const frag = fragmentOf[f];
-    if (frag) out.push(`${L('Tàn phương', 'Recipe fragment', '蛊方残方')}: ${ref(frag)} — <a href="#/refine">${L('rơi từ dã thú hoặc đổi, rồi suy toán', 'drops from wild beasts, then deduce it', '野兽掉落后推演')}</a>`);
+    if (frag) out.push(`${L('Tàn phương', 'Recipe fragment', '蛊方残方')}: ${ref(frag)} — <a href="#/refine">${L('rơi từ dã thú hoặc đổi, rồi suy toán', 'drop from wild beasts or exchange for them, then deduce', '野兽掉落或兑换得到，再推演')}</a>`);
   });
   if (it.cat === 'gu' && it.rank <= 5 && (madeBy[id] || []).some(f => W.items[f].cat === 'fang'))
-    out.push(L(`Cổ phương đổi ở Công Huân Quan: ${MERIT_RECIPE[it.rank]} công huân.`, `Recipe sold by the Merit Officer: ${MERIT_RECIPE[it.rank]} merit.`, `功勋官出售蛊方：${MERIT_RECIPE[it.rank]}功勋。`));
+    out.push(L(`Công Huân Quan bán cổ phương này với giá ${MERIT_RECIPE[it.rank]} công huân.`, `Recipe sold by the Merit Officer: ${MERIT_RECIPE[it.rank]} merit.`, `可在功勋官处用 ${MERIT_RECIPE[it.rank]} 功勋换取蛊方。`));
   if (it.cat === 'gu' && it.rank === 5)
-    out.push(L('Đổi thẳng cổ ở Công Huân Quan: 50 công huân.', 'The Gu itself: 50 merit at the Merit Officer.', '功勋官直接兑换该蛊：50功勋。'));
+    out.push(L('Cũng có thể đổi thẳng con cổ ở Công Huân Quan với giá 50 công huân.', 'Or get the Gu itself from the Merit Officer for 50 merit.', '也可以直接在功勋官处用 50 功勋换这只蛊。'));
   if (it.cat === 'gu' && it.path === 'kiem' && MERIT_SWORD[it.rank])
-    out.push(L(`Kiếm tiên cổ ở Công Huân Quan: ${MERIT_SWORD[it.rank]} công huân (hàng xoay, độc nhất máy chủ).`, `Immortal sword Gu from the Merit Officer: ${MERIT_SWORD[it.rank]} merit (rotating stock, one per server).`, `功勋官处剑仙蛊：${MERIT_SWORD[it.rank]}功勋（轮换上架，全服唯一）。`));
+    out.push(L(`Kiếm tiên cổ này đổi được ở Công Huân Quan với giá ${MERIT_SWORD[it.rank]} công huân (không phải lúc nào cũng có hàng, và cả máy chủ chỉ có một).`, `The Merit Officer offers this immortal sword Gu for ${MERIT_SWORD[it.rank]} merit (rotating stock, and only one per server).`, `这只剑道仙蛊可在功勋官处用 ${MERIT_SWORD[it.rank]} 功勋兑换（不定期上架，全服仅一只）。`));
   return out.length ? `<ul>${out.map(o => `<li>${o}</li>`).join('')}</ul>` : '';
 }
 
@@ -194,7 +194,7 @@ function guCards() {
 function pageGu() {
   const f = state.gu, c = guCards();
   return `<h1>${L('Cổ trùng', 'Gu worms', '蛊虫')}</h1>
-<p class="lead">${L('Mỗi thẻ là một loại cổ, gồm mọi chuyển. Bấm vào để xem công dụng, cổ phương và cách lấy.', 'One card per Gu, all ranks together. Open it for effects, recipes and how to get it.', '每张卡片是一种蛊（含各转）。点开查看功效、蛊方与获取方式。')}</p>
+<p class="lead">${L('Mỗi thẻ là một loại cổ, gồm đủ các chuyển. Bấm vào để xem công dụng, cổ phương và cách kiếm.', 'Each card is one kind of Gu, with all its ranks. Click it for effects, recipes and how to get it.', '每张卡片代表一种蛊（含各转）。点开可看效果、蛊方和获取方法。')}</p>
 <div class="filters">
   ${select('path', L('Lưu phái', 'Path', '流派'), f.path, pathOpts(['kiem', 'tinh', 'mong', 'tin', 'nguyet']))}
   ${select('rank', L('Chuyển', 'Rank', '转数'), f.rank, [all(), ...[1, 2, 3, 4, 5, 6, 7, 8].map(r => [r, rankName(r)])])}
@@ -213,7 +213,7 @@ function pageGuFamily(fam) {
 ${ids.map(id => {
     const it = W.items[id], rec = (madeBy[id] || []), get = obtain(id);
     return `<section id="r${it.rank}"><h2>${esc(itemName(id))} ${rankTag(it.rank)}</h2>${lockedGu(id) ? lockedBox() : ''}${tipBox(it)}
-${rec.length ? rec.map(recipeBlock).join('') : `<p class="lead">${L('Mod không có cổ phương luyện cho cổ này.', 'This addon has no refining recipe for this Gu.', '本附属没有该蛊的炼制蛊方。')}</p>`}
+${rec.length ? rec.map(recipeBlock).join('') : `<p class="lead">${L('Mod không có cổ phương để luyện con cổ này.', 'The addon has no recipe for refining this Gu.', '本附属没有炼制这只蛊的蛊方。')}</p>`}
 ${get ? `<h3>${L('Cách lấy', 'How to get', '获取方式')}</h3>${get}` : ''}
 ${usedIn[id] ? `<h3>${L('Dùng để luyện', 'Used to refine', '可用于炼制')}</h3><p>${[...usedIn[id]].map(o => ref(o)).join(' · ')}</p>` : ''}</section>`;
   }).join('')}`;
@@ -237,7 +237,7 @@ function pageItem(id) {
     const f = W.forms.find(x => x.book === id);
     if (f) extra = `<p><a href="#/formations/${f.id}">→ ${esc(T(f.title))}</a></p>`;
   }
-  if (it && it.cat === 'move' && moveGroups[moveBase(id)]) extra = `<p><a href="#/moves/${moveBase(id)}">→ ${L('Xem cách đặt cổ của chiêu này', 'See how to set up this move', '查看该杀招摆法')}</a></p>`;
+  if (it && it.cat === 'move' && moveGroups[moveBase(id)]) extra = `<p><a href="#/moves/${moveBase(id)}">→ ${L('Xem cách đặt cổ của chiêu này', 'See how to lay out this move', '看看这招怎么摆')}</a></p>`;
   return `<div class="head">${ic(id, 'big')}<div><h1>${esc(itemName(id))}</h1><p class="lead">${otherNames(names)}</p>${body}<p><code>${esc(id.includes(':') ? id : 'chanvokiem:' + id)}</code></p></div></div>
 ${it ? tipBox(it) : `<p>${L('Vật phẩm của game gốc hoặc của mod Cổ Chân Nhân.', 'An item from Minecraft or the Gu Zhen Ren base mod.', '原版或蛊真人本体的物品。')}</p>`}
 ${noSource(id) ? noSourceWarn() : ''}${it && it.cat === 'tienphuong' && lockedGu(it.recipe.result) ? lockedBox() : ''}${own}${extra}
@@ -270,7 +270,7 @@ function pageMoves() {
     return mine.length ? `<h2>${T(title)} <small>${mine.length}</small></h2><div class="grid">${mine.map(card).join('')}</div>` : '';
   }).join('');
   return `<h1>${L('Sát chiêu', 'Killer moves', '杀招')}</h1>
-<p class="lead">${L('Đặt cổ quyển và cổ trùng lên bảng bát quái rồi thi triển.', 'Set the scroll and the Gu on the eight-trigram board, then cast.', '将蛊卷与蛊虫摆上八卦盘后施展。')} <a href="#/layout">${L('Cách dùng bảng', 'How the board works', '盘面用法')}</a></p>
+<p class="lead">${L('Đặt cổ quyển và cổ trùng lên bảng bát quái rồi thi triển.', 'Lay the scroll and the Gu on the eight-trigram board, then cast.', '把蛊卷和蛊虫摆上八卦盘，即可施展。')} <a href="#/layout">${L('Cách dùng bảng', 'How the board works', '盘面用法')}</a></p>
 <div class="filters">
   ${select('path', L('Lưu phái', 'Path', '流派'), f.path, pathOpts(['kiem', 'tinh', 'mong', 'tin', 'nguyet', 'tri', 'hon']))}
   ${select('kind', L('Loại', 'Kind', '类别'), f.kind, [all(), ['mortal', L('Phàm đạo', 'Mortal', '凡道')], ['immortal', L('Tiên đạo', 'Immortal', '仙道')]])}
@@ -292,11 +292,11 @@ function pagePham() {
   const card = m => `<a class="card" href="${itemHref(m.id)}">${ic(m.id)}<div><b>${esc(itemName(m.id).replace(/\s*[（(][^（()）]*[)）]\s*$/, '').replace(/^.*? [-–] /, ''))}</b><span class="meta"><span class="tag path">${T(phamPath(m.path))}</span> ${rankName(m.rank)} · ${phamCool(m)} ${L('giây hồi', 's cooldown', '秒冷却')}</span><span class="meta">${m.gu.map(g => esc(itemName(g.includes(':') ? g : g))).join(' + ')}</span></div></a>`;
   const shelves = [5, 4, 3].map(r => { const mine = list.filter(m => m.rank === r); return mine.length ? `<h2>${rankName(r)} <small>${mine.length}</small></h2><div class="grid">${mine.map(card).join('')}</div>` : ''; }).join('');
   return `<h1>${L('Phàm đạo sát chiêu (cổ quyển)', 'Mortal killer move scrolls', '凡道杀招蛊卷')}</h1>
-<p class="lead">${L('80 cuộn sát chiêu phàm đạo, từ tam đến ngũ chuyển. Khác với sát chiêu xếp trên bảng bát quái: ở đây chỉ cần có đủ cổ nằm ở <b>bất kỳ ô nào</b> trong 10 ô của bảng sát chiêu Cổ Chân Nhân, rồi đặt cuộn vào ô cuối và bấm “Xác nhận” để gắn vào một trong 4 ô sát chiêu.', '80 mortal killer move scrolls, rank 3 to 5. Unlike the moves laid out on the eight-trigram board, these only need the right Gu in <b>any slot</b> of the ten slots of Gu Zhen Ren’s killer move table; put the scroll in the last slot and press Confirm to bind it to one of the 4 killer move slots.', '共80张凡道杀招蛊卷，三至五转。与摆在八卦盘上的杀招不同，只需把所需蛊虫放进蛊真人杀招表十格中的<b>任意一格</b>，卷放入最后一格并点“确认”，即可绑定到4个杀招位之一。')}</p>
+<p class="lead">${L('Có 80 cuộn sát chiêu phàm đạo, từ tam đến ngũ chuyển. Chúng không cần xếp lên bảng bát quái: chỉ cần đủ cổ nằm ở <b>bất kỳ ô nào</b> trong 10 ô của bảng sát chiêu Cổ Chân Nhân, đặt cuộn vào ô cuối rồi bấm “Xác nhận” để gắn chiêu vào một trong 4 ô sát chiêu.', 'There are 80 mortal killer-move scrolls, rank 3 to 5. Unlike moves on the eight-trigram board, they just need the right Gu in <b>any</b> of the 10 slots of Gu Zhen Ren’s killer-move table. Put the scroll in the last slot and press Confirm to bind the move to one of your 4 killer-move slots.', '凡道杀招蛊卷共 80 张，三至五转。它们不用摆八卦盘：只要把所需的蛊放进蛊真人杀招表十格中的<b>任意格子</b>，再把蛊卷放进最后一格并点“确认”，就能把杀招绑到 4 个杀招位之一。')}</p>
 <ul>
-  <li>${L('Cần đạt đủ chuyển của chiêu; mỗi lần dùng tốn niệm đầu theo chuyển (3 chuyển 35, 4 chuyển 50, 5 chuyển 70) và chân nguyên gấp ba cổ kiếm cùng chuyển.', 'You need the move’s rank; each cast costs thoughts by rank (rank 3: 35, rank 4: 50, rank 5: 70) and three times the essence of a sword Gu of that rank.', '需达到该招转数；每次施展按转数消耗念头（三转35、四转50、五转70），真元为同转剑蛊的三倍。')}</li>
-  <li>${L('Cổ trong bảng chỉ cần nằm đó; mỗi lần dùng mòn thêm (6 + 2 × chuyển), cổ đói thì không dùng được. Chuyển cao hơn của cùng một cổ cũng được tính.', 'The Gu just have to sit in the table; each cast wears them by (6 + 2 × rank), and a hungry Gu blocks the move. A higher rank of the same Gu also counts.', '蛊虫只需放在表中；每次施展磨损 (6 + 2×转数)，饥饿的蛊会使其无法施展。同种蛊的更高转数同样有效。')}</li>
-  <li>${L('55 chiêu ghép cổ của mod này với cổ của Cổ Chân Nhân; 25 chiêu chỉ dùng cổ của Cổ Chân Nhân. Đang ngủ trong mộng thì không dùng được.', '55 moves pair this mod’s Gu with Gu Zhen Ren’s; 25 use only Gu Zhen Ren’s. They cannot be used while asleep in a dream.', '55招把本模组的蛊与蛊真人的蛊搭配，25招只用蛊真人的蛊。沉睡于梦中时无法施展。')}</li>
+  <li>${L('Bạn phải đạt đủ chuyển của chiêu. Mỗi lần dùng tốn niệm đầu theo chuyển (35 ở 3 chuyển, 50 ở 4 chuyển, 70 ở 5 chuyển) và lượng chân nguyên gấp ba một cổ kiếm cùng chuyển.', 'You need to have reached the move’s rank. Each cast costs thoughts (35 at rank 3, 50 at rank 4, 70 at rank 5) and three times the essence of a sword Gu of the same rank.', '需要达到杀招的转数。每次施展消耗念头（三转 35、四转 50、五转 70），真元是同转剑蛊的三倍。')}</li>
+  <li>${L('Cổ chỉ cần nằm trong bảng. Mỗi lần dùng chiêu, chúng mòn thêm (6 + 2 × chuyển), và một con đói là chiêu không dùng được. Dùng cổ cùng loại ở chuyển cao hơn cũng được.', 'The Gu only have to sit in the table. Each cast wears them by 6 + 2 × rank, and one hungry Gu blocks the move. A higher-rank version of the same Gu works too.', '蛊只要放在表里就行。每次施展各损耗 (6 + 2×转数) 点，有一只饿着就放不出来。用更高转数的同种蛊也可以。')}</li>
+  <li>${L('55 chiêu kết hợp cổ của mod này với cổ của Cổ Chân Nhân, 25 chiêu chỉ dùng cổ của Cổ Chân Nhân. Đang ngủ trong mộng thì không thi triển được.', '55 moves combine this addon’s Gu with Gu Zhen Ren’s; the other 25 use only Gu Zhen Ren’s. None can be cast while you’re asleep in a dream.', '其中 55 招把本模组的蛊和蛊真人的蛊搭配使用，另外 25 招只用蛊真人的蛊。在梦中沉睡时无法施展。')}</li>
 </ul>
 <div class="filters">
   ${select('path', L('Lưu phái', 'Path', '流派'), f.path, [all(), ...paths.map(k => [k, T(phamPath(k))])])}
@@ -322,7 +322,7 @@ ${g.map(m => {
       diagram = board({ scroll: esc(moveTitle(m)), yin: esc(T(s.yin) || '—'), yang: esc(T(s.yang) || '—'), tri })
         + (s.all ? `<div class="box"><p><b>${L('Tám ô quẻ', 'The eight trigram slots', '八卦格')}:</b> ${esc(T(s.all))}</p></div>` : '');
     } else if (m.id === 'thap_kiep_tram_nguyet' || m.id === 'sat_chieu_van_kiep_tram_nguyet') {
-      diagram = `<p>${L('Đặt 7–10 cổ nguyệt đạo khác nhau vào bảng. Mỗi cổ là một kiếp, chém theo thứ tự ô:', 'Place 7–10 different Moon Path Gu on the board. Each is one tribulation, slashing in slot order:', '在盘上放7至10只不同的月道蛊。每只为一劫，按格序斩击：')}</p>`
+      diagram = `<p>${L('Đặt 7–10 cổ nguyệt đạo khác nhau lên bảng. Mỗi con là một kiếp, chém lần lượt theo thứ tự ô:', 'Put 7–10 different Moon Path Gu on the board. Each one is a tribulation, striking in slot order:', '在盘上放 7 到 10 只不同的月道蛊。每只代表一劫，按格子顺序依次斩出：')}</p>`
         + table([L('Cổ', 'Gu', '蛊'), L('Kiếp', 'Tribulation', '劫'), L('Đòn', 'Slash', '招式')], W.kiep.map(k => [esc(T(k.n)), `<b>${esc(T(k.name))}</b>`, esc(T(k.text))]));
     }
     const price = m.immortal ? SCROLL_PRICE[m.rank] : (m.id === 'sat_chieu_van_kiep_tram_nguyet' || m.id === 'sat_chieu_lam_nguyet_phi_thang') ? 100 : 0;
@@ -334,41 +334,41 @@ ${price ? `<p>${L(`Cổ quyển đổi ở Công Huân Quan: ${price} công huâ
 
 const SOURCE = {
   SHOP: ['Đổi tâm đắc bằng công huân', 'Insight bought with merit', '功勋兑换心得'],
-  GIFT: ['Quà khi hạ dã thú lục chuyển trở lên', 'Gift for slaying a wild beast of rank 6+', '斩杀六转以上野兽获赠'],
+  GIFT: ['Quà khi hạ dã thú lục chuyển trở lên', 'Reward for slaying a wild beast of rank 6+', '斩杀六转以上野兽的赠礼'],
   FIND: ['Tự ngộ bằng trận Vô Danh', 'Discovered with the Nameless formation', '以无名阵自行参悟']
 };
 const GIFT_FROM = {
-  THAP_DIEN: ['Hạ sói → Thương Lang Kiếm Khách (mỗi người một lần)', 'Slay a wolf → gift from the Azure Wolf swordsman (once each)', '斩狼→苍狼剑客赠予（每人一次）'],
-  DAI_CANH: ['Hạ hổ / gấu → Bạch Hổ Kiếm Tôn (mỗi người một lần)', 'Slay a tiger or bear → White Tiger Sword Venerable (once each)', '斩虎或熊→白虎剑尊（每人一次）'],
-  DIEN_DAO: ['Hạ rắn / rồng → Xà Cốt Lão Nhân (mỗi người một lần)', 'Slay a snake or dragon → Old Man Snakebone (once each)', '斩蛇或龙→蛇骨老人（每人一次）'],
-  CHU_THIEN: ['Hạ chim → Tinh Vũ Đạo Nhân (mỗi người một lần)', 'Slay a bird → Star Feather Daoist (once each)', '斩禽→星羽道人（每人一次）'],
-  CUU_TU: ['Hạ dã thú khác → Cửu Hoàn Tán Nhân (mỗi người một lần)', 'Slay another beast → the Nine-Ring Wanderer (once each)', '斩其他野兽→九环散人（每人一次）']
+  THAP_DIEN: ['Hạ sói → được Thương Lang Kiếm Khách tặng (mỗi người một lần)', 'Slay a wolf → a gift from the Azure Wolf swordsman (once per player)', '斩狼→苍狼剑客相赠（每人一次）'],
+  DAI_CANH: ['Hạ hổ hoặc gấu → Bạch Hổ Kiếm Tôn (mỗi người một lần)', 'Slay a tiger or bear → White Tiger Sword Venerable (once per player)', '斩虎或熊→白虎剑尊（每人一次）'],
+  DIEN_DAO: ['Hạ rắn hoặc rồng → Xà Cốt Lão Nhân (mỗi người một lần)', 'Slay a snake or dragon → Old Man Snakebone (once per player)', '斩蛇或龙→蛇骨老人（每人一次）'],
+  CHU_THIEN: ['Hạ chim → Tinh Vũ Đạo Nhân (mỗi người một lần)', 'Slay a bird → Star Feather Daoist (once per player)', '斩禽→星羽道人（每人一次）'],
+  CUU_TU: ['Hạ dã thú khác → Cửu Hoàn Tán Nhân (mỗi người một lần)', 'Slay any other beast → the Nine-Ring Wanderer (once per player)', '斩其他野兽→九环散人（每人一次）']
 };
 const grade = g => T(W.grades[g] || W.grades[0]);
 const swatch = f => '#' + ('000000' + (f.color >>> 0).toString(16)).slice(-6);
 
 function pageForms() {
   return `<h1>${L('Kiếm trận', 'Sword formations', '剑阵')}</h1>
-<p class="lead">${L('Bày kiếm và cổ thành vòng quanh một cổ kiếm đạo trên Kiếm Trận Đồ.', 'Lay swords and Gu in rings around a Sword Path core on the Sword Formation Chart.', '在剑阵图上以剑与蛊围绕剑道阵心布成环阵。')}</p>
+<p class="lead">${L('Bày kiếm và cổ thành các vòng quanh một cổ Kiếm đạo trên Kiếm Trận Đồ.', 'Arrange swords and Gu in rings around a Sword Path Gu on the Sword Formation Chart.', '在剑阵图上以一只剑道蛊为阵心，把剑和蛊围着它布成一圈圈的阵。')}</p>
 <div class="box"><p><a href="#/formations/huong_dan"><b>${L('→ Hướng dẫn chi tiết cách dùng và cân bằng kiếm trận (có máy tính)', '→ Detailed guide: using and balancing formations (with calculator)', '→ 详细指南：剑阵用法与均衡（含计算器）')}</b></a></p></div>
 <div class="grid">${W.forms.map(f => `<a class="card" href="#/formations/${f.id}" style="border-left:4px solid ${swatch(f)}"><div><b>${esc(T(f.title))}</b><span class="meta">${esc(T(f.kind))} · ${f.nodes.length} ${L('nút', 'nodes', '阵眼')} · ${rankName(f.versions[0].rank)}+</span><span class="meta">${T(SOURCE[f.source])}</span></div></a>`).join('')}
-<a class="card" href="#/formations/vo_danh"><div><b>${L('Vô Danh (trận tự do)', 'Nameless (free formation)', '无名（自创阵）')}</b><span class="meta">${L('Tự xếp theo ngũ hành', 'Built from the five phases', '以五行自行布置')}</span></div></a></div>
+<a class="card" href="#/formations/vo_danh"><div><b>${L('Vô Danh (trận tự do)', 'Nameless (free formation)', '无名（自创阵）')}</b><span class="meta">${L('Tự xếp theo ngũ hành', 'You design it using the five phases', '按五行自己布置')}</span></div></a></div>
 <h2>${L('Luật chung', 'Common rules', '通用规则')}</h2>
 <h3>${L('Yêu cầu hồn phách', 'Soul required', '魂魄要求')}</h3>
 ${table([L('Chuyển', 'Rank', '转数'), L('Hồn phách tối đa cần có', 'Maximum soul needed', '所需魂魄上限'), L('Lực cần cho mỗi nút', 'Weight needed per node', '每阵眼所需分量')],
     [50, 150, 500, 1500, 3000, 6000, 10000, 30000, 100000].map((s, i) => [rankName(i + 1), s.toLocaleString(), (4 * [10, 50, 250, 1250, 12500, 25000, 50000, 100000, 200000][i]).toLocaleString()]))}
 <h3>${L('Sức nặng và uy lực', 'Weight and strength', '分量与威力')}</h3>
 <ul>
-  <li>${L('Kiếm = giá trị kiếm / 20 (ít nhất 1). Cổ = 5 × 5^(chuyển−1), riêng ngũ chuyển ×2; cổ kiếm đạo ×2. Cổ đói hoặc tiên cổ không tính.', 'Sword = sword value / 20 (at least 1). Gu = 5 × 5^(rank−1), rank 5 doubled again; Sword Path Gu ×2. Hungry or immortal Gu count 0.', '剑 = 剑值/20（至少1）。蛊 = 5×5^(转−1)，五转再×2；剑道蛊×2。饥饿蛊与仙蛊计0。')}</li>
+  <li>${L('Kiếm: giá trị kiếm / 20 (ít nhất 1). Cổ: 5 × 5^(chuyển−1), riêng ngũ chuyển nhân đôi; cổ Kiếm đạo nhân đôi. Cổ đói và tiên cổ không được tính.', 'A sword weighs its value / 20 (at least 1). A Gu weighs 5 × 5^(rank−1), doubled at rank 5, and doubled again if it’s Sword Path. Hungry and immortal Gu count for nothing.', '剑的分量 = 剑值/20（至少 1）。蛊的分量 = 5×5^(转−1)，五转翻倍，剑道蛊再翻倍。饿着的蛊和仙蛊不算。')}</li>
   <li>${L('Uy lực = cân bằng × min(2, tổng nặng / yêu cầu) × (1 + 0,1 × (chuyển tâm − chuyển trận)) × độ đều vòng × ngũ hành.', 'Strength = balance × min(2, total weight / need) × (1 + 0.1 × (core rank − formation rank)) × ring evenness × phase factor.', '威力 = 均衡 × min(2, 总分量/需求) × (1+0.1×(阵心转−阵转)) × 环整齐度 × 五行系数。')}</li>
   <li>${L('Lưu phái yêu cầu vượt mức: +5% mỗi bậc, tối đa 30% mỗi phái.', 'Surplus attainment in a required path: +5% per grade, at most 30% per path.', '所需流派超出造诣：每阶+5%，每流派至多30%。')}</li>
 </ul>
 <h3>${L('Chi phí', 'Costs', '消耗')}</h3>
 <ul>
-  <li>${L('Khởi trận: (20% + 5% × bậc) niệm đầu tối đa và chân nguyên tối đa; khi chạy mỗi giây tốn niệm đầu (0,2% + 0,1% × bậc + 0,002% × số vị trí), nhân hệ số trận.', 'Start: (20% + 5% × grade) of max thoughts and max primeval essence; while running, thoughts drain (0.2% + 0.1% × grade + 0.002% × places) per second, times the formation’s cost factor.', '启阵：消耗（20%+5%×阶）的念头上限与真元上限；运转时每秒消耗念头（0.2%+0.1%×阶+0.002%×阵位数），再乘阵法系数。')}</li>
-  <li>${L('Cổ trong trận mỗi giây mất 1% độ bền. Mỗi 5 giây tốn chân nguyên theo cổ và kiếm đã xếp (xem hướng dẫn).', 'Gu in the formation lose 1% durability a second. Every 5 s it costs essence for the Gu and swords laid (see the guide).', '阵中蛊每秒损耗1%耐久。每5秒按所布蛊与剑消耗真元（见指南）。')}</li>
-  <li>${L('7 ô nguyên thạch: thạch phàm trả cho bản dưới lục chuyển (cả Nguyên Lão Cổ); thạch tiên cho lục chuyển trở lên. Cổ Tiên trả 30 tiên nguyên để mở, 2 mỗi giây.', '7 stone slots: mortal stones pay for versions below rank 6 (the Primeval Elder Gu too); immortal stones for rank 6+. An immortal pays 30 essence to open and 2 per second.', '7个元石格：凡元石用于六转以下（含元老蛊）；仙元石用于六转以上。蛊仙启阵耗30仙元，之后每秒2。')}</li>
-  <li>${L('Cạn tài nguyên → vỡ trận, mất 20% máu tối đa, hồi 60 giây.', 'Running out breaks the formation: −20% max health, 60 s cooldown.', '资源耗尽则破阵：损失20%生命上限，冷却60秒。')}</li>
+  <li>${L('Khởi trận tốn (20% + 5% × bậc) niệm đầu tối đa và chân nguyên tối đa. Khi trận chạy, mỗi giây tốn niệm đầu (0,2% + 0,1% × bậc + 0,002% × số vị trí), rồi nhân với hệ số của trận.', 'Starting costs (20% + 5% × grade) of your max thoughts and max primeval essence. While it runs, thoughts drain by (0.2% + 0.1% × grade + 0.002% × places) per second, times the formation’s cost factor.', '启阵要消耗（20% + 5%×阶）的念头上限和真元上限。运转期间每秒消耗念头（0.2% + 0.1%×阶 + 0.002%×阵位数），再乘阵法系数。')}</li>
+  <li>${L('Cổ trong trận mỗi giây mất 1% độ bền. Cứ 5 giây lại tốn chân nguyên tùy số cổ và kiếm đã xếp (xem hướng dẫn).', 'Gu in the formation lose 1% durability per second, and every 5 s it draws essence for the Gu and swords laid (see the guide).', '阵里的蛊每秒损耗 1% 耐久；每 5 秒按所布的蛊和剑扣一次真元（见指南）。')}</li>
+  <li>${L('7 ô nguyên thạch: bản dưới lục chuyển dùng thạch phàm (kể cả lấy từ Nguyên Lão Cổ), từ lục chuyển trở lên dùng tiên thạch. Cổ Tiên trả 30 tiên nguyên để mở trận và 2 mỗi giây.', 'There are 7 stone slots. Versions below rank 6 use mortal stones (from the Primeval Elder Gu too); rank 6 and up use immortal stones. A Gu Immortal pays 30 immortal essence to open and 2 per second.', '7 个元石格：六转以下的阵用凡元石（元老蛊里的也行），六转以上用仙元石。蛊仙启阵耗 30 仙元，之后每秒 2 点。')}</li>
+  <li>${L('Hết tài nguyên thì trận vỡ, bạn mất 20% máu tối đa và phải chờ 60 giây.', 'If you run out, the formation breaks: you lose 20% of max health and face a 60 s cooldown.', '资源一耗尽就破阵：扣 20% 生命上限，冷却 60 秒。')}</li>
 </ul>`;
 }
 
@@ -398,7 +398,7 @@ function pageForm(id) {
 <p>${T(SOURCE[f.source])}. ${GIFT_FROM[f.id] ? T(GIFT_FROM[f.id]) + '.' : ''}</p>
 ${W.items[f.book] ? `<p>${ref(f.book)}</p>` : ''}
 <details><summary>${L('Đồ hình ẩn (lộ bí mật)', 'Hidden pattern (spoiler)', '隐藏阵型（剧透）')}</summary>
-<p>${L('Xếp đúng kiểu vòng này bằng trận Vô Danh (đủ chuyển và bậc) sẽ ngộ ra trận. Tính từ tâm ra:', 'Laying exactly these rings as a Nameless formation (with enough rank and grade) reveals it. From the core outward:', '以无名阵按此环型布阵（转数与阶足够）即可参悟。由内向外：')}</p><p>${ring}</p></details>
+<p>${L('Dùng trận Vô Danh xếp đúng kiểu vòng này (đủ chuyển và bậc) sẽ ngộ ra trận. Thứ tự tính từ tâm ra:', 'Build exactly these rings as a Nameless formation, with enough rank and grade, and you’ll discover it. From the core outward:', '用无名阵按这个环型来布（转数和阶数要够），就能悟出此阵。由内向外依次为：')}</p><p>${ring}</p></details>
 </div></div>
 <h2>${L('Các phiên bản', 'Versions', '版本')}</h2>
 ${table([L('Bản', 'Version', '版本'), L('Chuyển', 'Rank', '转数'), L('Bậc Kiếm đạo', 'Sword Path grade', '剑道造诣'), L('Lưu phái khác cần', 'Other paths needed', '其他流派要求'), L('Số chỗ trên đồ', 'Chart places', '阵位数')],
@@ -408,17 +408,17 @@ ${table([L('Bản', 'Version', '版本'), L('Chuyển', 'Rank', '转数'), L('B�
 function pageNameless() {
   return `<p class="crumbs"><a href="#/formations">← ${L('Kiếm trận', 'Sword formations', '剑阵')}</a></p>
 <h1>${L('Vô Danh · trận tự do', 'Nameless · free formation', '无名 · 自创阵')}</h1>
-<p class="lead">${L('Không có đồ hình định sẵn: uy lực và tác dụng do cách bạn xếp.', 'No fixed chart: its power and effects come from how you lay it.', '没有固定阵图：威能与效果取决于你的布置。')}</p>
+<p class="lead">${L('Không có đồ hình định sẵn, uy lực và tác dụng tùy cách bạn xếp.', 'There’s no fixed chart: its strength and effects depend on how you build it.', '没有固定阵图，威力和效果全看你怎么布。')}</p>
 <h2>${L('Ngũ hành cho tác dụng', 'Phases give effects', '五行效果')}</h2>
 ${table([L('Hành', 'Phase', '五行'), L('Tác dụng', 'Effect', '效果')], [
     [L('Hỏa', 'Fire', '火'), L('Công phạt (tới 16 đòn mỗi 2 giây)', 'Attack (up to 16 strikes per 2 s)', '攻伐（每2秒至多16击）')],
     [L('Kim', 'Metal', '金'), L('Xuyên phá', 'Pierce', '破防')], [L('Thổ', 'Earth', '土'), L('Phòng thủ', 'Guard', '防守')],
     [L('Thủy', 'Water', '水'), L('Hỗ trợ', 'Support', '辅助')], [L('Mộc', 'Wood', '木'), L('Hồi phục', 'Healing', '回复')]])}
 <ul>
-  <li>${L('Các vòng đối xứng (đọc xuôi ngược như nhau) từ 3 vòng trở lên tạo khốn trận.', 'Mirrored ring patterns of 3 rings or more trap enemies.', '三环以上且环型回文者具困敌之效。')}</li>
-  <li>${L('Đánh giá bị giới hạn bởi: bậc Kiếm đạo, chuyển cổ, số vòng thuần − 1, và độ hoàn thiện (≥95%: không trừ; ≥85%: −1; ≥70%: −2; ≥50%: −3; ≥30%: −5; thấp hơn: phế trận).', 'The rating is capped by: Sword Path grade, Gu rank, pure rings − 1, and harmony (≥95% no penalty; ≥85% −1; ≥70% −2; ≥50% −3; ≥30% −5; below: broken).', '评级受限于：剑道造诣、蛊转数、纯环数−1，以及完整度（≥95%不扣；≥85% −1；≥70% −2；≥50% −3；≥30% −5；更低则废阵）。')}</li>
-  <li>${L('Đặt được tên riêng, tối đa 40 ký tự.', 'You can give it a name of up to 40 characters.', '可自定名称，至多40字。')}</li>
-  <li>${L('Trận rời rạc vẫn giúp ngộ ra trận ẩn nếu đúng đồ hình.', 'Even a broken layout can still reveal a hidden formation if the rings match.', '即使废阵，环型吻合仍可参悟隐藏剑阵。')}</li>
+  <li>${L('Kiểu vòng đối xứng (đọc xuôi hay ngược đều như nhau) từ 3 vòng trở lên tạo thành khốn trận.', 'Three or more rings in a mirrored pattern (the same read either way) make a trapping formation.', '三环以上、且环型正反读都一样时，会成为困敌之阵。')}</li>
+  <li>${L('Đánh giá trận bị giới hạn bởi bậc Kiếm đạo, chuyển của cổ, số vòng thuần trừ 1, và độ hoàn thiện (từ 95%: không trừ; từ 85%: −1; từ 70%: −2; từ 50%: −3; từ 30%: −5; thấp hơn thì thành phế trận).', 'The rating is capped by your Sword Path grade, the Gu’s rank, the number of pure rings minus 1, and harmony: 95% and up loses nothing, 85% −1, 70% −2, 50% −3, 30% −5, and below that the formation is broken.', '评级受剑道造诣、蛊的转数、纯环数−1 和完整度限制（≥95% 不扣；≥85% −1；≥70% −2；≥50% −3；≥30% −5；再低就是废阵）。')}</li>
+  <li>${L('Có thể đặt tên riêng, tối đa 40 ký tự.', 'You can name it yourself, up to 40 characters.', '可以自己取名，最多 40 个字符。')}</li>
+  <li>${L('Dù trận xếp còn rời rạc, đúng đồ hình vẫn ngộ ra được trận ẩn.', 'Even a broken formation can reveal a hidden one if the rings match.', '就算是废阵，只要环型对得上，照样能悟出隐藏剑阵。')}</li>
 </ul>`;
 }
 
@@ -442,7 +442,7 @@ function materialCards() {
 function pageMaterials() {
   const f = state.mat, c = materialCards();
   return `<h1>${L('Cổ tài', 'Materials', '蛊材')}</h1>
-<p class="lead">${L('Bấm vào một loại để xem mô tả, nơi kiếm và những cổ dùng nó.', 'Open one for its description, source and every Gu that uses it.', '点开查看说明、来源及用到它的蛊。')}</p>
+<p class="lead">${L('Bấm vào một loại để xem mô tả, chỗ kiếm và những cổ cần đến nó.', 'Click a material to see its description, where to find it and which Gu use it.', '点开某种蛊材，可查看说明、来源以及哪些蛊要用它。')}</p>
 <div class="filters">
   ${select('tab', L('Nhóm', 'Group', '分组'), f.tab, [['own', L('Cổ tài của addon', 'Addon materials', '附属蛊材')], ['other', L('Nguyên liệu game gốc & Cổ Chân Nhân', 'Vanilla & base-mod ingredients', '原版与本体材料')]])}
   ${f.tab === 'own' ? select('path', L('Lưu phái', 'Path', '流派'), f.path, pathOpts(['kiem', 'tinh', 'mong', 'tin', 'nguyet'])) : ''}
@@ -455,7 +455,7 @@ const pageMissing = () => {
   const home = inGame() ? '#/game' : '#/home';
   const hint = decodeURIComponent((location.hash.split('/').pop() || '')).replace(/[^\p{L}\p{N} _-]/gu, ' ').trim();
   return `<h1 data-missing>${L('Không tìm thấy', 'Not found', '未找到')}</h1>
-<p class="lead">${L('Đường dẫn này không có trang nào. Thử tìm bằng ô tìm kiếm phía trên, hoặc quay về trang chủ.', 'There is no page at this address. Try the search box above, or go back home.', '此地址没有对应页面。可以用上方搜索框查找，或返回首页。')}</p>
+<p class="lead">${L('Không có trang nào ở địa chỉ này. Hãy thử ô tìm kiếm phía trên, hoặc quay về trang chủ.', 'Nothing lives at this address. Try the search box above, or head back home.', '这个地址下没有页面。试试上面的搜索框，或回到首页。')}</p>
 <p><a class="card" style="display:inline-block;padding:.6em 1em" href="${home}">${L('Về trang chủ', 'Back home', '返回首页')}</a>
 ${hint ? ` <a class="card" style="display:inline-block;padding:.6em 1em" href="#" onclick="var q=document.getElementById('q');q.value=${esc(JSON.stringify(hint))};q.focus();q.dispatchEvent(new Event('input'));return false">${L('Tìm', 'Search', '搜索')} “${esc(hint)}”</a>` : ''}</p>`;
 };
@@ -548,8 +548,8 @@ function shell() {
   $('#brandName').textContent = BRAND();
   $('.brand').setAttribute('href', shellGame ? '#/game' : '#/home');
   $('#cicada-lbl').textContent = shellGame
-    ? L('Đang xem toàn mod. Bấm để về wiki Chân Võ Kiếm', 'Whole mod. Press for the Chân Võ Kiếm wiki', '当前为整个模组。点击查看真武剑维基')
-    : L('Đang xem Chân Võ Kiếm. Bấm để mở wiki toàn mod', 'Chân Võ Kiếm. Press for the whole-mod wiki', '当前为真武剑。点击查看整个模组');
+    ? L('Đang xem wiki toàn mod. Bấm để về wiki Chân Võ Kiếm', 'You’re on the whole-mod wiki. Click for the Chân Võ Kiếm wiki', '当前是整个模组的维基，点击回到真武剑')
+    : L('Đang xem Chân Võ Kiếm. Bấm để mở wiki toàn mod', 'You’re on the Chân Võ Kiếm wiki. Click for the whole-mod wiki', '当前是真武剑维基，点击查看整个模组');
   $('#cicada').setAttribute('aria-label', $('#cicada-lbl').textContent);
   $('#q').placeholder = shellGame
     ? L('Tìm trong toàn mod…', 'Search the whole mod…', '搜索整个模组…')
@@ -563,7 +563,7 @@ function shell() {
     const b = $('#theme');
     b.setAttribute('aria-valuetext', T(n));
     b.setAttribute('aria-label', L('Giao diện', 'Theme', '主题'));
-    b.title = T(n) + ' · ' + L('kéo nhện: trắng = sáng, đen = tối, giữa = theo máy', 'drag the spider: white = light, black = dark, middle = system', '拖动蜘蛛：白=浅色，黑=深色，中间=跟随系统');
+    b.title = T(n) + ' · ' + L('Kéo con nhện: phía trắng là giao diện sáng, phía đen là tối, ở giữa là theo máy', 'Drag the spider: white for light, black for dark, middle to follow your system', '拖动蜘蛛：拖到白端为浅色，黑端为深色，中间跟随系统');
   });
 }
 
