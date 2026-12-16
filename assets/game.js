@@ -16,7 +16,7 @@ const Game = (() => {
   function script(src) {
     return new Promise((ok, no) => {
       const s = document.createElement('script');
-      s.src = src + '?v=7'; s.onload = ok; s.onerror = () => { s.remove(); no(); };
+      s.src = src + '?v=8'; s.onload = ok; s.onerror = () => { s.remove(); no(); };
       document.head.appendChild(s);
     });
   }
