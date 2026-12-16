@@ -11,11 +11,11 @@ const BOARD = [
   ['hp', ['Máu của kẻ địch', 'Enemy health', '敌人生命'], [['Thường|Normal|普通', 0], ['+50%', 2], ['+100%', 4]], 0],
   ['lvl', ['Cấp quái', 'Mob level', '怪物等级'], [['Thường|Normal|普通', 0], ['+2', 2], ['+4', 4]], 0],
   ['elite', ['Tinh anh', 'Elites', '精英'], [['Chỉ trọng địa|Strongholds only|仅重地', 0], ['Ngoài 30%|30% outside|野外30%', 2], ['Mọi nơi|Everywhere|遍地', 4]], 0],
-  ['spawn', ['Thú mạnh ngoài trọng địa', 'Strong beasts outside', '重地外强兽'], [['Thưa bớt|Thinned|大幅稀疏', 0], ['Thưa ít|Slightly thinned|略稀疏', 2], ['Không thưa|Not thinned|不稀疏', 4]], 0],
+  ['spawn', ['Thú mạnh ngoài trọng địa', 'Strong beasts outside strongholds', '重地外强兽'], [['Thưa bớt|Thinned|大幅稀疏', 0], ['Thưa ít|Slightly thinned|略稀疏', 2], ['Không thưa|Not thinned|不稀疏', 4]], 0],
   ['hunt', ['Quân truy sát', 'Hunter squads', '追杀队伍'], [['Thường|Normal|普通', 0], ['+1', 2], ['+2', 4]], 0],
-  ['truy', ['Truy sát theo đạo đức', 'Morality hunting', '道德追杀'], [['Bật|On|开', 0], ['Tắt|Off|关', -2]], 0],
+  ['truy', ['Truy sát theo đạo đức', 'Morality hunts', '道德追杀'], [['Bật|On|开', 0], ['Tắt|Off|关', -2]], 0],
   ['drop', ['Rơi đồ', 'Drops', '掉落'], [['100%', 0], ['75%', 1], ['50%', 2], ['25%', 4]], 0],
-  ['curve', ['Lưu phái tăng giảm dần', 'Diminishing path gains', '造诣递减'], [['Tắt|Off|关', -2], ['Bật|On|开', 0]], 1],
+  ['curve', ['Lưu phái càng cao càng khó tăng', 'Diminishing path gains', '流派收益递减'], [['Tắt|Off|关', -2], ['Bật|On|开', 0]], 1],
   ['wall', ['Tường Trường Thành', 'Great Wall blocks', '城墙'], [['Phá được|Breakable|可破坏', -1], ['Không phá được|Unbreakable|不可破坏', 0]], 1]
 ];
 const PLACES = {
@@ -64,26 +64,26 @@ PAGES.beasts = function () {
   const group = (g, title) => `<optgroup label="${title}">${W.beasts.filter(x => x.group === g).map(x => opt(x.id, esc(famName(x.n[LI])) + ' · ' + rankName(x.rank), b.pick)).join('')}</optgroup>`;
   const [, lo, hi] = PLACES[b.place];
   return `<h1>${L('Máy tính quái thú', 'Beast calculator', '兽类计算器')}</h1>
-<p class="lead">${L('Máu, giáp, sát thương và khả năng rơi đồ của thú theo cấp và bảng điểm độ khó thế giới (<code>/dokho</code>).', 'Health, armour, damage and drop odds of a beast by level and the world difficulty board (<code>/dokho</code>).', '按等级与世界难度面板（<code>/dokho</code>）计算野兽的生命、护甲、伤害与掉落。')}</p>
+<p class="lead">${L('Tính máu, giáp, sát thương và tỉ lệ rơi đồ của một con thú theo cấp và bảng độ khó của thế giới (<code>/dokho</code>).', 'Work out a beast’s health, armour, damage and drop odds from its level and the world’s difficulty board (<code>/dokho</code>).', '根据等级和世界难度面板（<code>/dokho</code>），算出野兽的生命、护甲、伤害和掉落率。')}</p>
 <div class="cols">
 <div class="box form"><h3>${L('1. Con thú', '1. The beast', '一、野兽')}</h3>
-  ${pick('pick', L('Loại', 'Kind', '种类'), opt('', L('Tự nhập (thú Cổ Chân Nhân, mod khác)', 'Manual (Gu Zhen Ren or other mods)', '手动输入（蛊真人及其他模组）'), b.pick) + group('moon', L('Nguyệt thú', 'Moon beasts', '月兽')) + group('star', L('Tinh thú', 'Star beasts', '星兽')))}
+  ${pick('pick', L('Loại', 'Kind', '种类'), opt('', L('Tự nhập số (thú của Cổ Chân Nhân, mod khác)', 'Enter manually (Gu Zhen Ren and other mods)', '手动输入（蛊真人及其他模组）'), b.pick) + group('moon', L('Nguyệt thú', 'Moon beasts', '月兽')) + group('star', L('Tinh thú', 'Star beasts', '星兽')))}
   <div class="pair">${field('hp', L('Máu gốc', 'Base health', '基础生命'), b.hp)}${field('dmg', L('Sát thương gốc', 'Base damage', '基础伤害'), b.dmg)}
   ${field('armor', L('Giáp gốc', 'Base armour', '基础护甲'), b.armor)}${field('tough', L('Độ cứng giáp gốc', 'Base toughness', '基础护甲韧性'), b.tough)}</div>
   ${pick('rank', L('Chuyển của thú', 'Beast rank', '兽转数'), [1, 2, 3, 4, 5, 6, 7, 8, 9].map(r => opt(r, rankName(r), b.rank)).join(''))}
 </div>
-<div class="box form"><h3>${L('2. Nơi sinh và trạng thái', '2. Where it spawned', '二、出生地与状态')}</h3>
+<div class="box form"><h3>${L('2. Nơi sinh và trạng thái', '2. Where and how it spawned', '二、刷新地点与状态')}</h3>
   ${pick('place', L('Nơi sinh', 'Place', '地点'), Object.entries(PLACES).map(([k, v]) => opt(k, T(v[0]), b.place)).join(''))}
   ${pick('base', L('Cấp lúc sinh (chưa cộng độ khó)', 'Spawn level (before difficulty)', '出生等级（未加难度）'), Array.from({ length: hi - lo + 1 }, (_, i) => opt(lo + i, lo + i, b.base)).join(''))}
-  ${b.place === 'wall' ? pick('kind', L('Hạng trên tường', 'Class on the Wall', '城墙上的类别'), opt(1, L('Thường', 'Ordinary', '普通') + ' ×1', b.kind) + opt(2, L('Thú Hoàng', 'Beast Emperor', '兽皇') + ' ×2', b.kind) + opt(5, L('Hoang thú', 'Desolate beast', '荒兽') + ' ×5', b.kind)) : ''}
+  ${b.place === 'wall' ? pick('kind', L('Hạng (khi ở trên tường)', 'Class (on the Wall)', '城墙上的类别'), opt(1, L('Thường', 'Ordinary', '普通') + ' ×1', b.kind) + opt(2, L('Thú Hoàng', 'Beast Emperor', '兽皇') + ' ×2', b.kind) + opt(5, L('Hoang thú', 'Desolate beast', '荒兽') + ' ×5', b.kind)) : ''}
   ${check('elite', L('Là Tinh Anh', 'Is an elite', '是精英'))}
   ${b.elite ? `<div class="pair">${check('plate', L('Giáp Dày (+10 giáp gốc)', 'Armoured (+10 base armour)', '厚甲（基础护甲+10）'))}${check('fury', L('Cuồng Nộ (+30% sát thương)', 'Fury (+30% damage)', '狂怒（伤害+30%）'))}</div>` : ''}
-  ${pick('dealt', L('Phần sát thương do người chơi gây', 'Share of damage dealt by players', '玩家造成伤害占比'), [['0', '< 30%'], ['1', '30–50%'], ['2', '50–70%'], ['3', '≥ 70%']].map((o, i) => opt(3 - i, o[1], b.dealt)).join(''))}
-  ${field('items', L('Số món đồ gốc nó rơi', 'Items it would drop', '原本掉落件数'), b.items)}
+  ${pick('dealt', L('Phần sát thương do người chơi gây', 'Share of the damage dealt by players', '玩家打出的伤害占比'), [['0', '< 30%'], ['1', '30–50%'], ['2', '50–70%'], ['3', '≥ 70%']].map((o, i) => opt(3 - i, o[1], b.dealt)).join(''))}
+  ${field('items', L('Số món nó vốn sẽ rơi', 'Items it would normally drop', '原本会掉落的件数'), b.items)}
 </div></div>
 <div class="box form"><h3>${L('3. Bảng điểm độ khó', '3. Difficulty board', '三、难度面板')}</h3>
   <div class="pair">${BOARD.map((o, i) => `<label>${T(o[1])}<select id="b-board-${i}">${o[2].map((lv, k) => opt(k, three(lv[0]) + ' (' + (lv[1] > 0 ? '+' : '') + lv[1] + ')', b.board[i])).join('')}</select></label>`).join('')}</div>
-  ${check('server', L('Chơi trên máy chủ (được thưởng điểm)', 'On a server (points give a reward)', '服务器游戏（点数有奖励）'))}
+  ${check('server', L('Chơi trên máy chủ (điểm độ khó có thưởng)', 'On a server (difficulty points give a reward)', '在服务器上玩（难度点数有奖励）'))}
 </div>
 <div id="beast-out"></div>`;
 };
@@ -100,19 +100,19 @@ function beastCalc() {
   const range = PLACES[b.place];
   const levels = Array.from({ length: BEAST_MAX_LV }, (_, i) => i + 1);
   $('#beast-out').innerHTML = `<h2>${L('Kết quả', 'Result', '结果')}</h2>
-${b.place === 'wall' && (b.rank < 5 || b.rank > 6) ? `<div class="box warn"><p><b>${L('Lưu ý:', 'Note:', '注意：')}</b> ${L('trên Trường Thành chỉ thú 5–6 chuyển được sinh tự nhiên; chuyển khác bị game xóa.', 'only rank 5–6 beasts spawn naturally on the Wall; the game removes other ranks.', '城墙上仅自然生成五至六转兽；其他转数会被游戏移除。')}</p></div>` : ''}
+${b.place === 'wall' && (b.rank < 5 || b.rank > 6) ? `<div class="box warn"><p><b>${L('Lưu ý:', 'Note:', '注意：')}</b> ${L('trên Trường Thành chỉ thú 5–6 chuyển được sinh tự nhiên, chuyển khác sẽ bị game xóa.', 'only rank 5–6 beasts spawn naturally on the Wall; the game removes any other rank.', '城墙上自然刷新的只有五、六转野兽，其他转数会被游戏清除。')}</p></div>` : ''}
 <div class="stats">
   ${stat(L('Cấp quái', 'Mob level', '怪物等级'), lv, L(`điểm độ khó: ${points}`, `difficulty points: ${points}`, `难度点数：${points}`))}
   ${stat(L('Máu tối đa', 'Max health', '最大生命'), num(s.hp), times(s.hp / (b.hp || 1)))}
   ${stat(L('Giáp', 'Armour', '护甲'), num(s.armor), L('độ cứng', 'toughness', '韧性') + ' ' + num(s.tough))}
   ${stat(L('Sát thương mỗi đòn', 'Damage per hit', '每击伤害'), num(s.dmg), times(s.dmg / (b.dmg || 1)) + (s.share ? ' · + ' + percent(s.share) + L(' máu tối đa của bạn', ' of your max health', ' 你的最大生命') : ''))}
-  ${stat(L('Mỗi món đồ rơi được giữ', 'Chance to keep each drop', '每件掉落保留率'), percent(s.keep), b.pick ? L('thú của addon không bị cắt đồ', 'addon beasts are not cut', '附属兽类不削减掉落') : L(`trung bình ${num(b.items * s.keep)} / ${num(b.items)} món`, `about ${num(b.items * s.keep)} of ${num(b.items)}`, `平均 ${num(b.items * s.keep)} / ${num(b.items)} 件`))}
+  ${stat(L('Tỉ lệ giữ lại mỗi món rơi', 'Chance to keep each drop', '每件掉落的保留率'), percent(s.keep), b.pick ? L('thú của addon không bị cắt đồ', 'addon beasts keep all their drops', '本附属的野兽掉落不打折') : L(`trung bình ${num(b.items * s.keep)} / ${num(b.items)} món`, `about ${num(b.items * s.keep)} of ${num(b.items)}`, `平均 ${num(b.items * s.keep)} / ${num(b.items)} 件`))}
   ${stat(L('Tàn cổ phương của addon', 'Addon recipe fragment', '附属残方'), num(torn) + '%', L(`cổ trùng cùng chuyển: ${num(worm)}%`, `the Gu itself: ${num(worm)}%`, `同转蛊虫：${num(worm)}%`))}
-  ${eliteChance === null ? '' : stat(L('Khả năng sinh ra Tinh Anh', 'Chance to spawn elite', '精英生成率'), percent(eliteChance))}
-  ${b.place === 'wall' ? stat(L('Công huân khi hạ', 'Merit for the kill', '击杀功勋'), merit, L('cần gây trên 70% sát thương', 'over 70% of the damage needed', '需造成超过70%伤害')) : ''}
+  ${eliteChance === null ? '' : stat(L('Tỉ lệ sinh ra Tinh Anh', 'Chance of spawning as elite', '刷成精英的概率'), percent(eliteChance))}
+  ${b.place === 'wall' ? stat(L('Công huân khi hạ', 'Merit for the kill', '击杀功勋'), merit, L('cần gây hơn 70% sát thương', 'you must deal over 70% of the damage', '需打出 70% 以上伤害')) : ''}
 </div>
 <h3>${L('Theo từng cấp (đã gồm độ khó)', 'Level by level (difficulty included)', '逐级一览（含难度）')}</h3>
-<p>${L(`Ở nơi này thú sinh ra từ cấp ${beastLevel(range[1])} đến ${beastLevel(range[2])} (đã cộng độ khó).`, `Here beasts end up at level ${beastLevel(range[1])} to ${beastLevel(range[2])} (difficulty included).`, `此处野兽等级为 ${beastLevel(range[1])} 至 ${beastLevel(range[2])}（含难度）。`)}</p>
+<p>${L(`Ở nơi này, thú sinh ra từ cấp ${beastLevel(range[1])} đến ${beastLevel(range[2])} (đã tính độ khó).`, `Beasts here spawn at level ${beastLevel(range[1])} to ${beastLevel(range[2])}, difficulty included.`, `这里刷出的野兽为 ${beastLevel(range[1])} 至 ${beastLevel(range[2])} 级（已计难度）。`)}</p>
 ${table([L('Cấp', 'Level', '等级'), L('Hệ số cấp', 'Level factor', '等级系数'), L('Máu', 'Health', '生命'), L('Giáp', 'Armour', '护甲'), L('Sát thương', 'Damage', '伤害'), L('Giữ đồ', 'Drops kept', '掉落保留')],
     levels.map(n => { const r = beastStats(n), mark = v => n === lv ? `<b>${v}</b>` : v; return [mark(n), times(lvFactor(n)), mark(num(r.hp)), mark(num(r.armor)), mark(num(r.dmg)), mark(percent(r.keep))]; }))}
 <div class="box"><p><b>${L('Công thức', 'Formulas', '公式')}</b></p><ul>
@@ -120,7 +120,7 @@ ${table([L('Cấp', 'Level', '等级'), L('Hệ số cấp', 'Level factor', '�
   <li>${L('Máu = gốc × (hệ số cấp + phần máu của bảng độ khó). Giáp = gốc × hệ số cấp.', 'Health = base × (level factor + the board’s health bonus). Armour = base × level factor.', '生命 = 基础 ×（等级系数 + 难度生命加成）。护甲 = 基础 × 等级系数。')}</li>
   <li>${L('Sát thương = gốc × hệ số cấp × (1 + phần sát thương của bảng).', 'Damage = base × level factor × (1 + the board’s damage bonus).', '伤害 = 基础 × 等级系数 ×（1 + 难度伤害加成）。')}</li>
   <li>${L('Giữ đồ = mục Rơi đồ × (8% ở cấp 1, tăng đều tới 100% ở cấp 13) × phần sát thương người chơi (0, ⅓, ⅔, 1). Chỉ cắt đồ của thú Cổ Chân Nhân và mod khác.', 'Drops kept = board option × (8% at level 1 rising to 100% at 13) × player damage share (0, ⅓, ⅔, 1). Only Gu Zhen Ren and other mods’ beasts are cut.', '掉落保留 = 难度掉落项 ×（1级8%，线性升至13级100%）× 玩家伤害档（0、⅓、⅔、1）。仅削减蛊真人及其他模组兽类。')}</li>
-  <li>${L('Chưa tính: giáp của bạn, độ khó Minecraft, và phần cộng thêm của L2Hostility nếu có cài. Game có thể chặn trần giáp và máu nếu không mod nào nâng trần.', 'Not included: your armour, Minecraft’s own difficulty, and L2Hostility’s extra scaling if installed. The game may cap armour and health unless a mod raises the caps.', '未计入：你的护甲、Minecraft 难度、以及安装 L2Hostility 时的额外成长。若无模组提高上限，游戏可能限制护甲与生命。')}</li>
+  <li>${L('Chưa tính giáp của bạn, độ khó Minecraft và phần L2Hostility cộng thêm (nếu có cài). Nếu không có mod nào nâng trần, game có thể giới hạn giáp và máu.', 'This doesn’t include your armour, Minecraft’s own difficulty, or L2Hostility’s extra scaling if you have it. Unless a mod raises the limits, the game may cap armour and health.', '未计入你的护甲、Minecraft 难度，以及装了 L2Hostility 时的额外加成。如果没有模组提高上限，游戏可能会限制护甲和生命。')}</li>
 </ul></div>`;
 }
 
