@@ -21,7 +21,7 @@ PAGES.home = function () {
   ${card('#/moves', L('Sát chiêu', 'Killer moves', '杀招'), L('Đặt cổ thế nào trên bảng bát quái', 'Where each Gu goes on the eight-trigram board', '每只蛊在八卦盘上怎么摆'), W.moves.length + ' ' + L('chiêu (tính cả các bậc)', 'entries (each rank counted)', '条（各转分别计算）'))}
   ${card('#/pham', L('Phàm đạo sát chiêu', 'Mortal killer-move scrolls', '凡道杀招蛊卷'), L('80 cổ quyển từ tam đến ngũ chuyển, đặt cổ vào ô nào cũng được', '80 scrolls of rank 3 to 5; the Gu can go in any slot', '80 张三至五转蛊卷，蛊放哪一格都行'), W.pham.length + ' ' + L('chiêu', 'moves', '招'))}
   ${card('#/formations', L('Kiếm trận', 'Sword formations', '剑阵'), L('Đồ hình, điều kiện và cách lấy', 'Charts, requirements and how to get them', '阵图、要求和获取方法'), W.forms.length + ' ' + L('trận + Vô Danh', 'formations + Nameless', '座阵 + 无名阵'))}
-  ${card('#/bestiary', L('Quái trong mod', 'Bestiary', '异兽图鉴'), L('Nguyệt thú, tinh thú, kiếm tu, thú trong mộng', 'Moon beasts, star beasts, sword cultivators and dream creatures', '月兽、星兽、剑修、梦中异兽'))}
+  ${card('#/bestiary', L('Quái trong mod', 'Bestiary', '异兽图鉴'), L('Nguyệt thú, tinh thú, thú hoàng 6–8 chuyển, kiếm tu, thú trong mộng', 'Moon beasts, star beasts, rank 6–8 beast emperors, sword cultivators and dream creatures', '月兽、星兽、六至八转兽皇、剑修、梦中异兽'))}
   ${card('#/biomes', L('Biome và cơ chế', 'Biomes and rules', '地域与机制'), L('Năm vùng đất mới và luật riêng của mỗi nơi', 'The five new lands and the rules of each', '五片新地域和各自的规则'))}
   ${card('#/beasts', L('Máy tính quái thú', 'Beast calculator', '兽类计算器'), L('Máu, giáp, sát thương, đồ rơi theo cấp và độ khó', 'Health, armour, damage and drops by level and difficulty', '查看各等级、各难度下的生命、护甲、伤害和掉落'))}
   ${card('#/refine', L('Luyện cổ', 'Gu refining', '炼蛊'), L('Cách luyện, tỉ lệ thành công và cổ phương', 'How refining works, success odds and recipes', '怎么炼、成功率多高、蛊方哪里来'))}
@@ -223,7 +223,8 @@ PAGES.commandList = [
     ['/dieudong <nguoi> chinhdao', ['Cho chính đạo truy sát người đó.', 'Send righteous hunters after the player.', '派正道追杀该玩家。']],
     ['/dieudong <nguoi> madao', ['Cho ma đạo truy sát.', 'Send demonic hunters.', '派魔道追杀。']],
     ['/dieudong <nguoi> thoi', ['Rút lệnh truy sát đã phái.', 'Call off the hunters.', '撤回追杀令。']],
-    ['/truydao goi <nguoi>', ['Gọi ngay một đợt truy sát theo đạo đức.', 'Call a morality hunt wave now.', '立即召来一波道德追杀。']]
+    ['/truydao goi <nguoi>', ['Gọi ngay một đợt truy sát theo đạo đức.', 'Call a morality hunt wave now.', '立即召来一波道德追杀。']],
+    ['/thuhoang goi <loai> <6|7|8>', ['Gọi một thú hoàng 6–8 chuyển ngay tại chỗ (bấm Tab để xem 17 loài, xem trang Quái trong mod).', 'Summon a rank 6–8 beast emperor where you stand (Tab lists the 17 kinds; see the Bestiary).', '在原地召唤一只六至八转兽皇（按 Tab 查看 17 种，详见异兽图鉴）。']]
   ]}
 ];
 

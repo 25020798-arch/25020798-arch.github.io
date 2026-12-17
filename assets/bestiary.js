@@ -62,6 +62,156 @@ const STAR_BEASTS = [
   ['tram_tinh_kinh', ['tram_tinh_kinh', 'tram_tinh_kinh_7', 'tram_tinh_kinh_8'], ['Cá voi khổng lồ bơi trên trời, lao xuống húc; tiếng gầm hất văng và làm yếu cả một vùng. To gấp 15–22 lần mô hình.', 'A colossal whale that swims through the sky and dives to ram. Its roar throws back and weakens everyone over a wide area. It is 15–22 times the size of its model.', '在天上游的巨鲸，会俯冲撞人；一声咆哮能把大片范围内的人震飞并使其虚弱。体型是模型的 15 到 22 倍。']]
 ];
 
+/* Raised beast emperors (package thuhoang): Kind = their moves, ThuHoangRelic = the ornament, ThuHoangDrops/Tai/TienCo = the loot.
+   Portraits: the four forms side by side (Guzhenren's own, then 6, 7, 8), cut from the mod's anh_thu_hoang/ban_moi_1712. */
+const HOANG_RANKS = [
+  [6, ['Hoang Thú', 'Desolate Beast', '荒兽'], 25e6, 1e6, 1.5, ['1–2 món A', '1–2 of A', 'A 1–2 个'], 2],
+  [7, ['Thượng Cổ Hoang Thú', 'Ancient Desolate Beast', '上古荒兽'], 150e6, 5e6, 2, ['2–3 món A, 1–2 món B', '2–3 of A, 1–2 of B', 'A 2–3 个、B 1–2 个'], 5],
+  [8, ['Thái Cổ Hoang Thú', 'Primordial Desolate Beast', '太古荒兽'], 800e6, 20e6, 3, ['4–6 món A, 3–4 món B', '4–6 of A, 3–4 of B', 'A 4–6 个、B 3–4 个'], 10]
+];
+const HOANG_SHAPES = {
+  LANCE: ['phóng một tia thẳng tới chỗ bạn đứng, nổ rộng 3,5 khối', 'fires a straight bolt at where you stand that bursts 3.5 blocks wide', '朝你站的位置射出一道直线，炸开 3.5 格'],
+  QUAKE: ['sóng chấn lan thành vòng quanh thân', 'a shockwave rings out around its body', '以自身为中心荡开一圈震波'],
+  SKYFALL: ['giáng từ trời xuống từng người trong 32 khối (tối đa 5) và 4 điểm quanh mục tiêu, dưới đất có vòng báo trước', 'rains down from the sky on everyone within 32 blocks (up to 5) and 4 spots around its target, each marked on the ground first', '从天而降，砸向 32 格内的每个人（最多 5 人）和目标周围 4 处，落点地面会先出现光圈'],
+  STORM: ['cuốn lốc xoáy quanh thân 3 giây, cứ 0,75 giây đánh một lần', 'spins a whirlwind around itself for 3 seconds, striking every 0.75 seconds', '在身周卷起旋风 3 秒，每 0.75 秒打一次'],
+  VOLLEY: ['phóng một loạt lưỡi hình trăng khuyết bay thẳng tới', 'looses a fan of crescent blades straight ahead', '向前射出一排月牙形的刃'],
+  DASH: ['lao thẳng vào người, chỗ dừng lại nổ thêm một vòng', 'charges straight at you and bursts where it stops', '直冲过来，停下处再炸开一圈'],
+  FIELD: ['mở một vùng rộng 7–9 khối ngay chỗ bạn đứng, giữ 4 giây, mỗi giây đánh một lần', 'opens a 7–9 block field where you stand for 4 seconds, striking once a second', '在你脚下展开 7–9 格的领域，持续 4 秒，每秒打一次'],
+  ORBS: ['thả 7 quả cầu lượn vòng rồi đuổi theo bạn', 'releases 7 orbs that weave about and chase you', '放出 7 颗绕飞的光球追着你打'],
+  DRAIN: ['rút sinh khí mọi người trong 24 khối suốt 2 giây', 'drains everyone within 24 blocks for 2 seconds', '抽取 24 格内所有人的生机，持续 2 秒']
+};
+const HOANG_EFFECTS = {
+  mabi: ['Ma túy', 'Paralysis', '麻痹'], bleed: ['Lưu Huyết', 'Bleeding', '流血'], crack: ['Toái giáp', 'Armor Break', '碎甲'], cold: ['Hàn Lạnh', 'Cold', '寒冷'],
+  slow: ['Chậm chạp', 'Slowness', '缓慢'], weak: ['Suy yếu', 'Weakness', '虚弱'], dark: ['Bóng tối', 'Darkness', '黑暗'], wither: ['Khô héo', 'Wither', '凋零'],
+  lev: ['Bay lên', 'Levitation', '飘浮'], blind: ['Mù', 'Blindness', '失明'], glow: ['Phát sáng', 'Glowing', '发光'], fatigue: ['Đào chậm', 'Mining Fatigue', '挖掘疲劳'],
+  nausea: ['Buồn nôn', 'Nausea', '反胃'], poison: ['Độc', 'Poison', '中毒']
+};
+/* immortal materials of Co Tien a raised beast drops (A, B); zh falls back to the addon's English name like the whole-game pages */
+const HOANG_MATS = {
+  'cotienaddon:bach_ho_loi_cot': ['Bạch Hổ Lôi Cốt', 'White Tiger Thunder Bone'], 'cotienaddon:linh_vu_tien_tai': ['Linh Vũ Tiên Tài', 'Spirit Feather Immortal Material'],
+  'cotienaddon:dung_nham_tuy': ['Dung Nham Tủy', 'Lava Marrow'], 'cotienaddon:nhat_dieu_hoa_tam': ['Nhật Diệu Hỏa Tâm', 'Sun Radiance Fire Heart'],
+  'guzhenren:gu_cai_liu_shi_huang': ['Tiên tài Liễu Thạch Hoàng', 'Immortal Material - Willow Stone Yellow', '蛊材_柳黄石'], 'cotienaddon:o_chuy_hac_de': ['Ô Chuy Hắc Đề', 'Black Steed Dark Hoof'],
+  'cotienaddon:kim_sa_tinh': ['Kim Sa Tinh', 'Golden Sand Crystal'], 'cotienaddon:thiet_quan_tien_tai': ['Thiết Quan Tiên Tài', 'Iron Crown Immortal Material'],
+  'cotienaddon:bang_vien_bi': ['Băng Viên Bì', 'Ice Ape Hide'], 'cotienaddon:huyen_kinh_hai_tuy': ['Huyền Kình Hải Tủy', 'Profound Whale Sea Marrow'],
+  'cotienaddon:vu_dao_toai_ngan': ['Vũ Đạo Toái Ngân', 'Space Dao Shard'], 'cotienaddon:khu_buc_khong_mac': ['Khư Bức Không Mạc', 'Ruin Bat Void Membrane'],
+  'cotienaddon:thien_ma_linh_vu': ['Thiên Mã Linh Vũ', 'Sky Horse Spirit Feather'], 'cotienaddon:da_hoi_huyen_tuy': ['Dạ Hôi Huyền Tủy', 'Ye Hui Profound Marrow'],
+  'cotienaddon:nien_xa_thoat_bi': ['Niên Xà Thoát Bì', 'Year Snake Shed Skin'], 'cotienaddon:thoi_gian_cuc_quang': ['Thời Gian Cực Quang', 'Time Aurora'],
+  'cotienaddon:van_sinh_tru_tinh': ['Vân Sinh Trụ Tinh', 'Yun Sheng Pillar Essence'], 'cotienaddon:long_cong_khi_tinh': ['Long Công Khí Tinh', 'Long Gong Qi Essence'],
+  'cotienaddon:moc_lan_tam': ['Mộc Lân Tâm', 'Wood Scale Heart'], 'cotienaddon:huyen_can_tien_tai': ['Huyền Căn Tiên Tài', 'Profound Root Immortal Material'],
+  'cotienaddon:huyet_liem_tinh_nhan': ['Huyết Liêm Tinh Nhận', 'Blood Sickle Essence Blade'], 'cotienaddon:nghiet_long_tam_huyet': ['Nghiệt Long Tâm Huyết', 'Calamity Dragon Heart Blood'],
+  'cotienaddon:hon_thu_u_hach': ['Hồn Thú U Hạch', 'Soul Beast Nether Core'], 'cotienaddon:nien_tho_nguyet_nhung': ['Niên Thố Nguyệt Nhung', 'Year Rabbit Moon Down'],
+  'cotienaddon:han_tuy_tien_tai': ['Hàn Tủy Tiên Tài', 'Cold Marrow Immortal Material']
+};
+/* [Guzhenren id, name, Dao, moves [name, shape, effects, extra], ornament [name, what it does, seconds between uses at 6c or 0 = always on],
+   own material (after the Hoang Thú / Thượng Cổ / Thái Cổ prefix), Co Tien materials A and B] */
+const HOANG = [
+  ['fengleidianlanghuang', ['Phong Lôi Điện Lang Hoàng', 'Wind Thunder Lightning Wolf Monarch', '风雷电狼皇'], 'loi',
+    [['Lôi Thương', 'LANCE', 'mabi'], ['Phong Lôi Đột', 'DASH', 'mabi'], ['Vạn Lôi Thiên Kiếp', 'SKYFALL', 'mabi']],
+    ['Lôi Vân', ['Mây sét trên lưng giáng sét xuống mọi người trong 3–5 khối quanh mục tiêu (nửa đòn), kèm Ma túy.', 'The storm cloud on its back strikes everyone within 3–5 blocks of its target (half a blow) and paralyses them.', '背上的雷云劈向目标周围 3–5 格内所有人（半击），附带麻痹。'], 5],
+    'Lôi Lang Nha', 'cotienaddon:bach_ho_loi_cot', 'cotienaddon:linh_vu_tien_tai'],
+  ['jinhuomoyanxiong', ['Tẫn Hỏa Ma Diễm Hùng', 'Ember Demon Flame Bear', '烬火魔焰熊'], 'hoa',
+    [['Ma Diễm Chưởng', 'QUAKE', '', ['đốt 8 giây', 'burns 8 s', '燃烧 8 秒']], ['Dung Nham Địa Ngục', 'FIELD', '', ['đốt 8 giây', 'burns 8 s', '燃烧 8 秒']], ['Kim Diễm Phần Thiên', 'SKYFALL', '', ['đốt 12 giây', 'burns 12 s', '燃烧 12 秒']]],
+    ['Hỏa Sơn', ['Núi lửa trên lưng phun 1/2/3 tảng đá nóng (6/7/8 chuyển) xuống quanh mục tiêu, mỗi tảng gần nửa đòn và đốt 5 giây.', 'The volcano on its back hurls 1/2/3 molten rocks (rank 6/7/8) around its target, each almost half a blow and burning for 5 s.', '背上的火山向目标周围喷出 1/2/3 块熔岩（六/七/八转），每块近半击并燃烧 5 秒。'], 6],
+    'Ma Diễm Hùng Đảm', 'cotienaddon:dung_nham_tuy', 'cotienaddon:nhat_dieu_hoa_tam'],
+  ['shan_mai_di_yan_quan', ['Sơn Mạch Địa Nham Khuyển', 'Mountain Range Rock Dog', '山脉地岩犬'], 'tho',
+    [['Địa Thứ', 'LANCE', 'slow'], ['Sơn Mạch Chấn', 'QUAKE', 'slow'], ['Vạn Sơn Trấn Đỉnh', 'SKYFALL', 'crack']],
+    ['Sơn Nhạc', ['Dãy núi trên lưng luôn đỡ bớt 25/30/35% sát thương nó nhận. Thỉnh thoảng nó ném một tảng đá (0,7 đòn) làm chậm nặng.', 'The ridge on its back always takes 25/30/35% off the damage it receives. Now and then it hurls a boulder (0.7 blows) that heavily slows.', '背上的山脉始终抵消 25/30/35% 的伤害，并不时掷出巨石（0.7 击），造成重度缓慢。'], 7],
+    'Địa Nham Khuyển Cốt', 'guzhenren:gu_cai_liu_shi_huang', 'cotienaddon:o_chuy_hac_de'],
+  ['xiongshabaihu', ['Hung Sát Bạch Hổ', 'Ferocious White Tiger', '凶煞白虎'], 'kim',
+    [['Đao Quang Hổ Trảo', 'VOLLEY', 'bleed'], ['Bạch Hổ Phác Sát', 'DASH', 'bleed'], ['Vạn Kiếm Triều Hổ', 'ORBS', 'crack']],
+    ['Kiếm Trận', ['2/4/6 thanh tiên kiếm sau lưng rời vỏ đâm mục tiêu, mỗi thanh một phần tư đòn, kèm Lưu Huyết.', '2/4/6 immortal swords leave the sheaths on its back and stab its target, a quarter blow each, causing Bleeding.', '背后 2/4/6 把仙剑出鞘刺向目标，每把四分之一击，附带流血。'], 4],
+    'Bạch Hổ Sát Trảo', 'cotienaddon:kim_sa_tinh', 'cotienaddon:thiet_quan_tien_tai'],
+  ['hhongtaofuhailing', ['Hồng Đào Phúc Hải Linh Dương', 'Surging Tide Antelope', '洪涛覆海羚'], 'thuy',
+    [['Thủy Tiễn', 'VOLLEY', 'slow'], ['Đào Hải Triều', 'QUAKE', 'slow', ['đẩy bạn ra xa', 'pushes you away', '把你推开']], ['Phúc Hải Tuyền Qua', 'STORM', 'cold', ['hút bạn vào giữa', 'pulls you in', '把你吸向中心']]],
+    ['Hải Châu', ['Viên ngọc trong sừng san hô hồi 0,6/0,9/1,2% máu tối đa.', 'The pearl in its coral horns heals it by 0.6/0.9/1.2% of its max health.', '珊瑚角里的宝珠为它回复 0.6/0.9/1.2% 最大生命。'], 7],
+    'Đào Hải Linh Giác', 'cotienaddon:bang_vien_bi', 'cotienaddon:huyen_kinh_hai_tuy'],
+  ['ziyaojiexingbao', ['Tử Diệu Giới Hành Báo', 'Purple Glow Realm-Walking Leopard', '紫曜界行豹'], 'vu',
+    [['Giới Không Trảo', 'VOLLEY', 'glow'], ['Phá Giới Thiểm', 'DASH', 'crack'], ['Không Gian Băng Liệt', 'FIELD', 'crack', ['hút bạn vào giữa', 'pulls you in', '把你吸向中心']]],
+    ['Giới Liệt', ['Xé một vết nứt không gian, hiện ra ngay sau lưng mục tiêu rồi đánh 0,6 đòn.', 'Tears open a rift, steps out right behind its target and strikes for 0.6 blows.', '撕开空间裂缝，出现在目标身后，造成 0.6 击。'], 8],
+    'Tử Diệu Báo Mâu', 'cotienaddon:vu_dao_toai_ngan', 'cotienaddon:khu_buc_khong_mac'],
+  ['ji_feng_lve_yun_diao', ['Tật Phong Lược Vân Điêu', 'Gale Cloud-Skimming Eagle', '疾风掠云雕'], 'phong',
+    [['Phong Nhận', 'VOLLEY', 'bleed'], ['Lược Vân Kích', 'DASH', 'lev'], ['Cửu Thiên Cương Phong', 'STORM', 'lev', ['hút bạn vào giữa', 'pulls you in', '把你吸向中心']]],
+    ['Phong Lưu', ['Dải gió quanh thân luôn gạt bật tên và mọi thứ bắn vào nó. Thỉnh thoảng nó thổi văng kẻ đứng sát (0,2 đòn).', 'The wind around it always turns arrows and other projectiles aside. Now and then it blasts away anyone close (0.2 blows).', '身周的风带始终弹开箭矢等一切飞射物，并不时吹飞贴身的人（0.2 击）。'], 3],
+    'Tật Phong Điêu Linh', 'cotienaddon:linh_vu_tien_tai', 'cotienaddon:thien_ma_linh_vu'],
+  ['shentouguiduoxiao', ['Thần Thâu Quỷ Đoạt Tiêu', 'Master Thief Owl', '神偷诡夺枭'], 'thau',
+    [['Quỷ Thủ Đoạt', 'DRAIN', '', ['mỗi người trúng hồi cho nó 1% máu', 'heals it 1% per victim hit', '每命中一人回复 1% 生命']], ['Vô Ảnh Thâu Tập', 'DASH', 'blind'], ['Vạn Đạo Thiết Thiên', 'ORBS', 'weak', ['mỗi người trúng hồi cho nó 1% máu', 'heals it 1% per victim hit', '每命中一人回复 1% 生命']]],
+    ['Đạo Nhãn', ['Con mắt trộm lấy 1/2/3 hiệu ứng có lợi của mục tiêu về cho mình (giữ tối đa 30 giây). Không có gì để trộm thì đánh 0,3 đòn.', 'Its thieving eye steals 1/2/3 beneficial effects from its target for itself (kept up to 30 s). With nothing to steal it strikes for 0.3 blows.', '贼眼偷走目标 1/2/3 个增益效果归自己（最多保留 30 秒）；没得偷就造成 0.3 击。'], 5],
+    'Quỷ Đoạt Tiêu Trảo', 'cotienaddon:da_hoi_huyen_tuy', 'cotienaddon:linh_vu_tien_tai'],
+  ['shi_kong_zhen_yu_mang', ['Thời Không Trấn Ngục Mãng', 'Space-Time Prison-Suppressing Python', '时空镇狱蟒'], 'tru',
+    [['Trụ Quang Tức', 'LANCE', 'slow'], ['Đình Trệ Thời Vực', 'FIELD', 'mabi'], ['Trấn Ngục Thời Không', 'STORM', 'mabi', ['hút bạn vào giữa', 'pulls you in', '把你吸向中心']]],
+    ['Thời Luân', ['Vòng đồng hồ lớn làm mọi người trong 11/12/14 khối bị Chậm chạp và Đào chậm 3,5 giây.', 'The great clock slows the movement and mining of everyone within 11/12/14 blocks for 3.5 s.', '巨大的时轮让 11/12/14 格内所有人缓慢并挖掘疲劳 3.5 秒。'], 6],
+    'Trấn Ngục Mãng Lân', 'cotienaddon:nien_xa_thoat_bi', 'cotienaddon:thoi_gian_cuc_quang'],
+  ['yinyangshengsihe', ['Âm Dương Sinh Tử Hạc', 'Yin Yang Life Death Crane', '阴阳生死鹤'], 'khi',
+    [['Âm Dương Khí Nhận', 'VOLLEY', 'wither'], ['Sinh Tử Luân', 'QUAKE', 'wither', ['mỗi người trúng hồi cho nó 3% máu', 'heals it 3% per victim hit', '每命中一人回复 3% 生命']], ['Âm Dương Đại Ma', 'STORM', 'wither', ['hút bạn vào giữa, mỗi lần trúng hồi cho nó 1% máu', 'pulls you in and heals it 1% per hit', '把你吸向中心，每次命中回复 1% 生命']]],
+    ['Thái Cực', ['Vòng âm dương thay phiên: lần này hồi 0,5/0,7/0,9% máu, lần sau bắn tử khí vào mục tiêu (0,3 đòn) kèm Khô héo.', 'The yin-yang ring alternates: one turn heals 0.5/0.7/0.9% health, the next shoots death qi at its target (0.3 blows) with Wither.', '阴阳环轮流发动：一次回复 0.5/0.7/0.9% 生命，下一次向目标射出死气（0.3 击）并附带凋零。'], 4.5],
+    'Âm Dương Hạc Vũ', 'cotienaddon:van_sinh_tru_tinh', 'cotienaddon:long_cong_khi_tinh'],
+  ['bumiexuanwu', ['Bất Diệt Huyền Vũ', 'Undying Black Tortoise', '不灭玄武'], 'moc',
+    [['Huyền Thủy Tiễn', 'LANCE', 'slow'], ['Quy Giáp Chấn', 'QUAKE', 'weak', ['mỗi người trúng hồi cho nó 5% máu', 'heals it 5% per victim hit', '每命中一人回复 5% 生命']], ['Bất Diệt Huyền Vực', 'FIELD', 'slow', ['mỗi lần trúng hồi cho nó 3% máu', 'heals it 3% per hit', '每次命中回复 3% 生命']]],
+    ['Huyền Xà', ['Con rắn trên lưng tự mổ ngẫu nhiên một người ở gần (0,35 đòn), kèm Độc.', 'The snake on its back strikes a random foe nearby (0.35 blows) and poisons them.', '背上的蛇随机咬向附近一人（0.35 击），附带中毒。'], 2.5],
+    'Huyền Vũ Giáp', 'cotienaddon:moc_lan_tam', 'cotienaddon:van_sinh_tru_tinh'],
+  ['zhenbaoxuangui', ['Trấn Bảo Huyền Quy', 'Treasure-Guarding Mystic Turtle', '镇宝玄龟'], 'luat',
+    [['Luật Văn Ấn', 'VOLLEY', 'fatigue'], ['Trấn Bảo Ấn Giáng', 'SKYFALL', 'mabi'], ['Vạn Luật Trấn Giới', 'FIELD', 'weak', ['hút bạn vào giữa, mỗi lần trúng hồi cho nó 3% máu', 'pulls you in and heals it 3% per hit', '把你吸向中心，每次命中回复 3% 生命']]],
+    ['Bảo Bi', ['Tấm bia đá luôn giảm 30/35/40% sát thương nó nhận và dội lại người đánh 0,2/0,25/0,3 đòn (nhiều nhất mỗi giây một lần).', 'The stele always takes 30/35/40% off the damage it receives and strikes the attacker back for 0.2/0.25/0.3 blows (at most once a second).', '石碑始终减免 30/35/40% 的伤害，并反击攻击者 0.2/0.25/0.3 击（每秒最多一次）。'], 0],
+    'Trấn Bảo Quy Giáp', 'cotienaddon:huyen_can_tien_tai', 'cotienaddon:thiet_quan_tien_tai'],
+  ['qianlianguichenlu', ['Thiên Luyện Quy Trần Lộc', 'Thousand-Refined Dust-Return Deer', '千炼归尘鹿'], 'luyen',
+    [['Luyện Hỏa Giác', 'DASH', '', ['đốt 8 giây', 'burns 8 s', '燃烧 8 秒']], ['Thiên Luyện Đỉnh', 'FIELD', 'crack', ['đốt 8 giây', 'burns 8 s', '燃烧 8 秒']], ['Vạn Vật Quy Trần', 'QUAKE', 'crack', ['đốt 10 giây', 'burns 10 s', '燃烧 10 秒']]],
+    ['Tỏa Liên', ['Xích sắt dưới chân quăng ra, kéo mục tiêu đứng xa hơn 4 khối về phía nó, đánh 0,3 đòn và làm chậm rất nặng.', 'The chains at its feet lash out, drag a target more than 4 blocks away towards it, strike for 0.3 blows and slow it hard.', '脚下的锁链甩出，把 4 格外的目标拖到身前，造成 0.3 击并重度减速。'], 6],
+    'Thiên Luyện Lộc Giác', 'cotienaddon:kim_sa_tinh', 'cotienaddon:nhat_dieu_hoa_tam'],
+  ['lixuemofu', ['Lịch Huyết Ma Bức', 'Blood-Dripping Demon Bat', '沥血魔蝠'], 'huyet',
+    [['Huyết Thủ Ấn', 'LANCE', 'bleed', ['mỗi người trúng hồi cho nó 2% máu', 'heals it 2% per victim hit', '每命中一人回复 2% 生命']], ['Huyết Vũ', 'SKYFALL', 'bleed', ['mỗi người trúng hồi cho nó 2% máu', 'heals it 2% per victim hit', '每命中一人回复 2% 生命']], ['Huyết Hà Phệ Giới', 'DRAIN', 'bleed', ['mỗi lần trúng hồi cho nó 2% máu', 'heals it 2% per hit', '每次命中回复 2% 生命']]],
+    ['Huyết Nguyệt', ['Trăng máu sau lưng: mỗi đòn nó đánh trúng hồi cho nó 0,4/0,6/0,8% máu tối đa.', 'The blood moon on its back: every blow it lands heals it by 0.4/0.6/0.8% of its max health.', '背后的血月：每次击中都为它回复 0.4/0.6/0.8% 最大生命。'], 0],
+    'Lịch Huyết Bức Dực', 'cotienaddon:huyet_liem_tinh_nhan', 'cotienaddon:nghiet_long_tam_huyet'],
+  ['hunshou', ['Hồn Thú Thú Hoàng', 'Soul Beast Monarch', '魂兽兽皇'], 'hon',
+    [['Quỷ Diễm', 'ORBS', 'dark'], ['Nhiếp Hồn', 'DRAIN', 'dark', ['mỗi lần trúng hồi cho nó 1% máu', 'heals it 1% per hit', '每次命中回复 1% 生命']], ['Vạn Hồn Truy Mệnh', 'STORM', 'dark', ['hút bạn vào giữa', 'pulls you in', '把你吸向中心']]],
+    ['Hồn Lâu', ['1/2/3 đầu lâu bay quanh lao vào cắn kẻ vừa đánh nó (mỗi cái 0,22 đòn), kèm Bóng tối.', '1/2/3 circling skulls bite whoever last hit it (0.22 blows each) and bring Darkness.', '1/2/3 颗绕飞的骷髅扑咬刚打过它的人（每颗 0.22 击），附带黑暗。'], 3],
+    'Nhiếp Hồn Thú Hạch', 'cotienaddon:hon_thu_u_hach', 'cotienaddon:da_hoi_huyen_tuy'],
+  ['huli_5', ['Yên Hà Vạn Tượng Hồ', 'Rouge Glow Myriad Fox', '胭霞万象狐'], 'tri',
+    [['Hồ Hỏa', 'ORBS', 'nausea', ['đốt 4 giây', 'burns 4 s', '燃烧 4 秒']], ['Huyễn Ảnh Mê Vực', 'FIELD', 'nausea'], ['Cửu Vĩ Tinh Niệm', 'SKYFALL', 'dark', ['đốt 8 giây', 'burns 8 s', '燃烧 8 秒']]],
+    ['Hộ Thân Hồ Hỏa', ['Ai đánh nó sẽ bị lửa hồ ly đánh trả 0,25/0,3/0,35 đòn và cháy 4/6/8 giây (nhiều nhất mỗi giây một lần).', 'Whoever hits it is struck back by fox fire for 0.25/0.3/0.35 blows and burns for 4/6/8 s (at most once a second).', '打它的人会被狐火反击 0.25/0.3/0.35 击并燃烧 4/6/8 秒（每秒最多一次）。'], 0],
+    'Huyễn Ảnh Hồ Vĩ', 'cotienaddon:nien_tho_nguyet_nhung', 'cotienaddon:han_tuy_tien_tai'],
+  ['mumeishujing_5', ['Mộc Mị Thụ Tinh', 'Tree Spirit', '木魅树精'], 'moc',
+    [['Yêu Đằng Thứ', 'LANCE', 'poison'], ['Vạn Mộc Phùng Xuân', 'FIELD', 'slow', ['hút bạn vào giữa, mỗi lần trúng hồi cho nó 3% máu', 'pulls you in and heals it 3% per hit', '把你吸向中心，每次命中回复 3% 生命']],
+      ['Nhân Quả Thần Thụ', '', '', ['Mọc lên một cây thần đứng 8 giây. Trong lúc đó, sát thương ai đánh vào thú đều thành “nhân”. Cây tàn thì mỗi người trong 40 khối nhận lại đúng ngần ấy (ít nhất nửa đòn, nhiều nhất 3 đòn) kèm Suy yếu và Xui xẻo 10 giây, còn thú hồi tối đa 10% máu. Đang đứng cây thì đừng dồn sát thương.', 'Raises a divine tree that stands for 8 seconds. Everything dealt to the beast meanwhile becomes a “cause”. When the tree withers, everyone within 40 blocks reaps exactly that much (between half a blow and 3 blows) plus 10 s of Weakness and Bad Luck, and the beast heals up to 10%. Hold back your burst while the tree stands.', '长出一棵神树，持续 8 秒。期间打在它身上的伤害都会变成“因”。神树枯萎时，40 格内每人都要承受等量的“果”（最少半击、最多 3 击），并虚弱、霉运 10 秒，它自己最多回复 10% 生命。神树还在时别猛攻。']]],
+    ['Cổ Căn', ['Rễ cây trồi lên trói chân mọi người trong 3–5 khối quanh mục tiêu (0,25 đòn), gần như đứng im 2–3 giây.', 'Roots burst up and bind everyone within 3–5 blocks of its target (0.25 blows), all but rooting them for 2–3 s.', '树根破土而出，缠住目标周围 3–5 格内所有人（0.25 击），几乎定身 2–3 秒。'], 6.5],
+    'Mộc Mị Thụ Tâm', 'cotienaddon:moc_lan_tam', 'cotienaddon:huyen_can_tien_tai']
+];
+const HOANG_PATHS = {
+  loi: ['Lôi đạo', 'Lightning Path', '雷道'], hoa: ['Viêm đạo', 'Fire Path', '炎道'], tho: ['Thổ đạo', 'Earth Path', '土道'], kim: ['Kim đạo', 'Metal Path', '金道'],
+  thuy: ['Thủy đạo', 'Water Path', '水道'], vu: ['Vũ đạo', 'Space Path', '宇道'], phong: ['Phong đạo', 'Wind Path', '风道'], thau: ['Thâu đạo', 'Theft Path', '偷道'],
+  tru: ['Trụ đạo', 'Time Path', '宙道'], khi: ['Khí đạo', 'Qi Path', '气道'], moc: ['Mộc đạo', 'Wood Path', '木道'], luat: ['Luật đạo', 'Rule Path', '律道'],
+  luyen: ['Luyện đạo', 'Refinement Path', '炼道'], huyet: ['Huyết đạo', 'Blood Path', '血道'], hon: ['Hồn đạo', 'Soul Path', '魂道'], tri: ['Trí đạo', 'Wisdom Path', '智道']
+};
+const gameLink = (id, names) => `<a href="#/game/i/${encodeURIComponent(id)}">${esc(names[LI] || names[1] || names[0])}</a>`;
+
+function hoangSection() {
+  const cards = HOANG.map(([id, name, dao, moves, [relic, relicText, every], own, a, b]) => {
+    const move = ([mname, shape, eff, extra], i) => {
+      const what = shape ? [T(HOANG_SHAPES[shape]), eff ? L('gây ', 'inflicts ', '造成') + T(HOANG_EFFECTS[eff]) : '', extra ? T(extra) : ''].filter(Boolean).join('; ') : T(extra);
+      return `<li><b>${esc(mname)}</b> <span class="tag">${rankName(6 + i)}+</span> ${what.charAt(0).toUpperCase() + what.slice(1)}${shape ? '.' : ''}</li>`;
+    };
+    return creature('th_' + id, T(name), `<p class="tags"><span class="tag path">${T(HOANG_PATHS[dao])}</span>${HOANG_RANKS.map(r => `<span class="tag immortal">${rankName(r[0])}</span>`).join('')}</p>`,
+      `<p><small>${L('Gốc', 'Base form', '原型')}: ${gameLink('guzhenren:' + id, name)} · ${L('Trứng', 'Egg', '蛋')}: <code>hoang_trung_${id}_6</code> / <code>_7</code> / <code>_8</code></small></p>
+<ul>${moves.map(move).join('')}</ul>
+<p><b>${L('Đồ trang trí', 'Ornament', '饰物')} · ${esc(relic)}</b>: ${T(relicText)} <small>(${every ? L(`mỗi ${num(every)} giây ở 6 chuyển`, `every ${num(every)} s at rank 6`, `六转时每 ${num(every)} 秒`) : L('luôn có tác dụng', 'always on', '常驻')})</small></p>
+<p>${L('Rơi', 'Drops', '掉落')}: ${esc(own)} <small>(${L('tiên tài riêng', 'its own material', '专属仙材')})</small> · A: ${gameLink(a, HOANG_MATS[a])} · B: ${gameLink(b, HOANG_MATS[b])}</p>`);
+  }).join('');
+  return `<h2>${L('Thú hoàng 6–8 chuyển (Hoang Thú)', 'Raised beast emperors, ranks 6–8 (Desolate Beasts)', '六至八转兽皇（荒兽）')}</h2>
+<p>${L('17 thú hoàng của Cổ Chân Nhân có thêm bản lục, thất và bát chuyển: to hơn, mọc thêm bờm, gai, sừng, giáp, đồ trang trí, và có chiêu riêng theo đạo của chúng. Chúng vẫn là con thú gốc (cùng AI, cùng đồ rơi gốc), chỉ được nâng chuyển.', 'Seventeen of Gu Zhen Ren’s beast emperors have rank 6, 7 and 8 forms: bigger, grown with manes, spikes, horns, armour and ornaments, and with moves of their own Dao. Each is still the original creature (same AI, same original loot), only raised in rank.', '蛊真人的 17 种兽皇多了六、七、八转形态：体型更大，长出鬃毛、尖刺、角、甲和饰物，还有各自道路的招式。它们仍是原来的生物（同样的 AI 和原有掉落），只是转数提高了。')}</p>
+<div class="box warn"><p>${L('Chúng <b>không tự sinh ra</b> trong thế giới. Chỉ gọi được bằng lệnh (cần quyền OP) hoặc trứng trong mục Trứng sinh sản của chế độ sáng tạo (tên “Trứng Hoang Thú: … (N chuyển)”).', 'They <b>never spawn on their own</b>. They only come from a command (operators only) or from the eggs in the creative Spawn Eggs tab (named “Trứng Hoang Thú: … (N chuyển)”).', '它们<b>不会自然生成</b>，只能用指令（需要 OP 权限）或创造模式“刷怪蛋”栏里的蛋（名为“Trứng Hoang Thú: …（N 转）”）召唤。')}</p>
+<p><span class="cmd"><button class="copy" type="button" data-copy="/thuhoang goi xiongshabaihu 8">${L('Chép', 'Copy', '复制')}</button><code>/thuhoang goi xiongshabaihu 8</code></span></p></div>
+${table([L('Chuyển', 'Rank', '转数'), L('Danh hiệu', 'Title', '称号'), L('Máu', 'Health', '生命'), L('Một đòn', 'One blow', '一击'), L('To gấp', 'Size', '体型'), L('Chiêu', 'Moves', '招式'), L('Tiên tài Cổ Tiên', 'Co Tien materials', '古仙仙材'), L('Tiên cổ', 'Immortal Gu', '仙蛊')],
+  HOANG_RANKS.map(([r, title, hp, dmg, size, mats, gu]) => [rankName(r), T(title), big(hp), big(dmg), '×' + num(size), r - 5, T(mats), gu + '%']))}
+<ul>
+<li>${L('Mỗi đòn cắn hay chiêu đều tính theo “một đòn” ở bảng trên (trước giáp); chiêu thường mạnh gấp 1,5–2 lần, chiêu kéo dài thì mỗi nhịp yếu hơn. Các con số kiểu “0,3 đòn” bên dưới cũng tính theo đó.', 'Every bite and move is measured in the “one blow” above (before armour). Most moves hit 1.5–2 times as hard; lasting moves hit softer on each tick. Figures like “0.3 blows” below use the same unit.', '每次撕咬和招式都以上表的“一击”为单位（护甲前）。大多数招式是 1.5–2 倍，持续类招式每跳更低。下文“0.3 击”之类也按此计算。')}</li>
+<li>${L('Thú 6 chuyển biết chiêu đầu, 7 chuyển hai chiêu, 8 chuyển cả ba. Mỗi chiêu được báo trước khoảng 1,2 giây (chữ đỏ trên màn hình và vòng sáng dưới đất), giữa hai chiêu nghỉ 5 giây, và luôn mở màn bằng chiêu mạnh nhất nó biết.', 'Rank 6 knows the first move, rank 7 two, rank 8 all three. Each move is announced about 1.2 s ahead (red text on screen and a ring on the ground), there are 5 s between moves, and it always opens with the strongest move it knows.', '六转会第一招，七转两招，八转三招全会。每招出手前约 1.2 秒有预警（屏幕红字和地面光圈），两招之间间隔 5 秒，并且总是先放它会的最强一招。')}</li>
+<li>${L('Mỗi con có một món đồ trang trí với công năng riêng, chạy song song với chiêu khi có mục tiêu trong 40 khối. Bản 7 chuyển dùng nhanh hơn một phần sáu, 8 chuyển nhanh hơn một phần ba.', 'Each has an ornament with its own power, working alongside its moves while it has a target within 40 blocks. Rank 7 uses it a sixth more often and rank 8 a third more often.', '每只都有一件带特殊功能的饰物，在 40 格内有目标时与招式同时运作。七转快六分之一，八转快三分之一。')}</li>
+<li>${L('Rơi thêm ngoài đồ gốc: 2–4 tiên tài riêng của con đó (mỗi chuyển một món: Hoang Thú…, Thượng Cổ…, Thái Cổ…), tiên tài của Cổ Tiên theo bảng trên, và có tỉ lệ rơi một tiên cổ đúng đạo, đúng chuyển mà trên server chưa ai có. Đạo nào không có tiên cổ ở chuyển đó thì không rơi.', 'On top of the original loot: 2–4 of its own immortal material (one per rank: Hoang Thú…, Thượng Cổ…, Thái Cổ…), Co Tien materials as in the table, and a chance of an immortal Gu of its Dao and rank that nobody on the server holds yet. If that Dao has none at that rank, none drops.', '原有掉落之外还有：2–4 个它的专属仙材（每转一种：Hoang Thú…、Thượng Cổ…、Thái Cổ…）、上表的古仙仙材，以及按概率掉落一只同道、同转、全服尚无人拥有的仙蛊。该道在这一转没有仙蛊就不掉。')}</li>
+<li>${L('Lượng đồ rơi và tỉ lệ tiên cổ nhân theo phần sát thương người chơi gây ra, giống mọi con thú khác; nhưng không bị giảm theo cấp quái.', 'Drop amounts and the Gu chance scale with the players’ share of the damage, as for every beast, but are not cut by mob level.', '掉落数量和仙蛊概率按玩家造成的伤害占比计算，和其他野兽一样，但不受怪物等级削减。')}</li>
+</ul>
+<p>${L('Ảnh: từ trái sang là thú hoàng gốc, rồi bản 6, 7 và 8 chuyển. Tên chiêu là tên hiện trong game.', 'Pictures: from left to right, the original beast emperor, then the rank 6, 7 and 8 forms. Move names are as shown in game.', '图片从左到右：原版兽皇，然后是六、七、八转。招式名与游戏内显示一致。')}</p>
+<div class="beasts hoang">${cards}</div>`;
+}
+
 const beastRows = model => W.beasts.filter(b => b.id === model || (b.group === 'moon' && b.id.replace(/_\d$/, '') === model));
 const big = v => v >= 1e6 ? (v / 1e6).toLocaleString(['vi-VN', 'en-US', 'en-US'][LI], { maximumFractionDigits: 2 }) + [' triệu', 'M', 'M'][LI] : v.toLocaleString(['vi-VN', 'en-US', 'zh-CN'][LI]);
 const statTable = rows => table([L('Chuyển', 'Rank', '转数'), L('Máu', 'Health', '生命'), L('Đòn', 'Blow', '攻击'), L('Giáp', 'Armour', '护甲'), L('Độ bền giáp', 'Toughness', '韧性')],
@@ -89,6 +239,7 @@ ${Object.entries(MOONS).map(([key, m]) => `<h3 class="moon" style="border-color:
 <h2>${L('Tinh thú (Vạn Tinh Phi Huỳnh)', 'Star beasts (Myriad Star Fireflies)', '星兽（万星飞萤）')}</h2>
 <p>${L('Chúng rơi cổ tài tinh đạo; cá voi và tinh long chuyển cao còn có thể rơi tiên tài.', 'They drop star path materials, and the whales and higher-rank dragons can also drop immortal ones.', '它们掉落星道蛊材，巨鲸和高转星龙还有机会掉仙材。')} <a href="#/materials">${L('→ Cổ tài', '→ Materials', '→ 蛊材')}</a></p>
 <div class="beasts">${star}</div>
+${hoangSection()}
 <h2>${L('Những kẻ khác', 'Others', '其他')}</h2>
 <div class="cols">
 <div class="box"><h3>${L('Kiếm tu trên Trường Thành', 'Sword cultivators of the Wall', '长城剑修')}</h3>
