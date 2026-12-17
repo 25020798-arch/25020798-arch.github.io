@@ -154,7 +154,7 @@ const HOANG = [
     ['Bảo Bi', ['Tấm bia đá luôn giảm 30/35/40% sát thương nó nhận và dội lại người đánh 0,2/0,25/0,3 đòn (nhiều nhất mỗi giây một lần).', 'The stele always takes 30/35/40% off the damage it receives and strikes the attacker back for 0.2/0.25/0.3 blows (at most once a second).', '石碑始终减免 30/35/40% 的伤害，并反击攻击者 0.2/0.25/0.3 击（每秒最多一次）。'], 0],
     'Trấn Bảo Quy Giáp', 'cotienaddon:huyen_can_tien_tai', 'cotienaddon:thiet_quan_tien_tai'],
   ['qianlianguichenlu', ['Thiên Luyện Quy Trần Lộc', 'Thousand-Refined Dust-Return Deer', '千炼归尘鹿'], 'luyen',
-    [['Luyện Hỏa Giác', 'DASH', '', ['đốt 8 giây', 'burns 8 s', '燃烧 8 秒']], ['Thiên Luyện Đỉnh', 'FIELD', 'crack', ['đốt 8 giây', 'burns 8 s', '燃烧 8 秒']], ['Vạn Vật Quy Trần', 'QUAKE', 'crack', ['đốt 10 giây', 'burns 10 s', '燃烧 10 秒']]],
+    [['Luyện Hỏa Giác', 'DASH', '', ['đốt 8 giây', 'burns 8 s', '燃烧 8 秒']], ['Thiên Luyện Tỏa', 'FIELD', 'crack', ['đốt 8 giây', 'burns 8 s', '燃烧 8 秒']], ['Vạn Vật Quy Trần', 'QUAKE', 'crack', ['đốt 10 giây', 'burns 10 s', '燃烧 10 秒']]],
     ['Tỏa Liên', ['Xích sắt dưới chân quăng ra, kéo mục tiêu đứng xa hơn 4 khối về phía nó, đánh 0,3 đòn và làm chậm rất nặng.', 'The chains at its feet lash out, drag a target more than 4 blocks away towards it, strike for 0.3 blows and slow it hard.', '脚下的锁链甩出，把 4 格外的目标拖到身前，造成 0.3 击并重度减速。'], 6],
     'Thiên Luyện Lộc Giác', 'cotienaddon:kim_sa_tinh', 'cotienaddon:nhat_dieu_hoa_tam'],
   ['lixuemofu', ['Lịch Huyết Ma Bức', 'Blood-Dripping Demon Bat', '沥血魔蝠'], 'huyet',
