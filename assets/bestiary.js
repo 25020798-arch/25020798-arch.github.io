@@ -240,6 +240,7 @@ ${Object.entries(MOONS).map(([key, m]) => `<h3 class="moon" style="border-color:
 <p>${L('Chúng rơi cổ tài tinh đạo; cá voi và tinh long chuyển cao còn có thể rơi tiên tài.', 'They drop star path materials, and the whales and higher-rank dragons can also drop immortal ones.', '它们掉落星道蛊材，巨鲸和高转星龙还有机会掉仙材。')} <a href="#/materials">${L('→ Cổ tài', '→ Materials', '→ 蛊材')}</a></p>
 <div class="beasts">${star}</div>
 ${hoangSection()}
+${desolateSection()}
 <h2>${L('Những kẻ khác', 'Others', '其他')}</h2>
 <div class="cols">
 <div class="box"><h3>${L('Kiếm tu trên Trường Thành', 'Sword cultivators of the Wall', '长城剑修')}</h3>

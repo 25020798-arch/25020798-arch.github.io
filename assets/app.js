@@ -581,6 +581,7 @@ function buildIndex() {
   for (const g of PAGES.commandList) for (const c of g.cmds) add([c[0], c[0], c[0]], '#/commands', ['Lệnh', 'Command', '指令'], null, c[1].join(' '));
   for (const [model] of [...MOON_BEASTS, ...STAR_BEASTS]) { const b = W.beasts.find(x => x.id === model || x.id.replace(/_\d$/, '') === model); add(tri(i => famName(b.n[i])), '#/bestiary', ['Quái', 'Beast', '异兽'], null, model); }
   for (const [id, name] of HOANG) add(name, '#/bestiary', ['Thú hoàng', 'Beast emperor', '兽皇'], null, id);
+  for (const d of DESOLATE) add(d[2], '#/bestiary', ['Hoang thú', 'Desolate beast', '荒兽'], null, d[0]);
   for (const [id, names] of Object.entries(LANDS)) add(names, '#/biomes/' + id, ['Biome', 'Biome', '地域']);
   for (const n of NAV.slice(1)) add(n[1], '#/' + n[0], ['Trang', 'Page', '页面']);
 }
